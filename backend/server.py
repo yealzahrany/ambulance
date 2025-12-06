@@ -802,6 +802,34 @@ async def update_maintenance(maintenance_id: str, maintenance_update: Maintenanc
     
     return {"message": "Maintenance report updated successfully"}
 
+@api_router.put("/maintenance/{maintenance_id}/close")
+async def close_maintenance(maintenance_id: str, notes: Optional[str] = None, current_user: dict = Depends(require_role(UserRole.MAINTENANCE, UserRole.ADMIN))):
+    # Get maintenance report
+    maintenance = await db.maintenance.find_one({"_id": ObjectId(maintenance_id)})
+    if not maintenance:
+        raise HTTPException(status_code=404, detail="Maintenance report not found")
+    
+    # Update maintenance status to completed
+    update_data = {
+        "status": "completed",
+        "completed_date": datetime.utcnow()
+    }
+    if notes:
+        update_data["notes"] = notes
+    
+    await db.maintenance.update_one(
+        {"_id": ObjectId(maintenance_id)},
+        {"$set": update_data}
+    )
+    
+    # إرجاع الإسعاف للخدمة (نشط)
+    await db.ambulances.update_one(
+        {"_id": ObjectId(maintenance["ambulance_id"])},
+        {"$set": {"status": "active"}}
+    )
+    
+    return {"message": "Maintenance closed and ambulance returned to service"}
+
 # Dashboard
 @api_router.get("/dashboard/stats")
 async def get_dashboard_stats(current_user: dict = Depends(require_role(UserRole.ADMIN, UserRole.VIEWER))):
