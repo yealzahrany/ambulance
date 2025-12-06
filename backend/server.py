@@ -704,10 +704,14 @@ async def create_maintenance(maintenance: MaintenanceCreate, current_user: dict 
 async def get_maintenance(current_user: dict = Depends(get_current_user)):
     reports = await db.maintenance.find().sort("reported_date", -1).to_list(100)
     
+    # Batch fetch all ambulances to avoid N+1 query problem
+    ambulance_ids = [ObjectId(r["ambulance_id"]) for r in reports]
+    ambulances = await db.ambulances.find({"_id": {"$in": ambulance_ids}}, {"_id": 1, "vehicle_number": 1}).to_list(100) if ambulance_ids else []
+    ambulance_map = {str(a["_id"]): a["vehicle_number"] for a in ambulances}
+    
     result = []
     for report in reports:
-        ambulance = await db.ambulances.find_one({"_id": ObjectId(report["ambulance_id"])})
-        ambulance_number = ambulance["vehicle_number"] if ambulance else "Unknown"
+        ambulance_number = ambulance_map.get(report["ambulance_id"], "Unknown")
         
         result.append(MaintenanceResponse(
             id=str(report["_id"]),
