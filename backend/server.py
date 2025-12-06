@@ -874,10 +874,28 @@ async def shutdown_db_client():
 # Initialize admin user if not exists
 @app.on_event("startup")
 async def initialize_admin():
-    admin = await db.users.find_one({"email": "yealzahrani@moh.gov.sa"})
-    if not admin:
+    # Check with both old and new email
+    admin = await db.users.find_one({
+        "$or": [
+            {"email": "yealzahrani@moh.gov.sa"},
+            {"email": "Yealzahrani@moh.gov.sa"}
+        ]
+    })
+    
+    if admin:
+        # Update existing admin with correct email
+        await db.users.update_one(
+            {"_id": admin["_id"]},
+            {"$set": {
+                "email": "Yealzahrani@moh.gov.sa",
+                "password": hash_password("Yasser1407@")
+            }}
+        )
+        logger.info("Admin user updated: email=Yealzahrani@moh.gov.sa")
+    else:
+        # Create new admin
         admin_user = {
-            "email": "yealzahrani@moh.gov.sa",
+            "email": "Yealzahrani@moh.gov.sa",
             "employee_number": "ADMIN001",
             "password": hash_password("Yasser1407@"),
             "role": UserRole.ADMIN,
@@ -886,4 +904,4 @@ async def initialize_admin():
             "created_at": datetime.utcnow()
         }
         await db.users.insert_one(admin_user)
-        logger.info("Admin user created: email=yealzahrani@moh.gov.sa")
+        logger.info("Admin user created: email=Yealzahrani@moh.gov.sa")
