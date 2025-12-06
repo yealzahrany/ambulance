@@ -6,7 +6,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, EmailStr
+from pydantic import BaseModel, Field
 from typing import List, Optional
 from datetime import datetime, timedelta
 from passlib.context import CryptContext
@@ -47,7 +47,7 @@ class UserRole:
     VIEWER = "viewer"
 
 class UserCreate(BaseModel):
-    email: EmailStr
+    email: str
     employee_number: str
     password: str
     role: str
@@ -60,8 +60,7 @@ class UserLogin(BaseModel):
 
 class UserResponse(BaseModel):
     id: str
-    email: str
-    employee_number: str
+    username: str
     role: str
     name: str
     phone: Optional[str] = None
@@ -82,63 +81,27 @@ class AmbulanceResponse(BaseModel):
     assigned_driver_id: Optional[str] = None
     assigned_driver_name: Optional[str] = None
 
-class ScheduleCreate(BaseModel):
-    driver_id: str
-    ambulance_id: str
-    shift_date: str
-    shift_start: str  # HH:MM
-    shift_end: str    # HH:MM
-    notes: Optional[str] = None
-
-class ScheduleResponse(BaseModel):
-    id: str
-    driver_id: str
-    driver_name: str
-    ambulance_id: str
-    ambulance_number: str
-    shift_date: str
-    shift_start: str
-    shift_end: str
-    notes: Optional[str] = None
-
 class DailyCheckCreate(BaseModel):
     ambulance_id: str
-    # Mechanical checks (for drivers and maintenance)
-    fuel_level: Optional[str] = None  # full, half, low
-    oil_status: Optional[bool] = None
-    tire_condition: Optional[bool] = None
-    electrical_system: Optional[bool] = None
-    mechanical_status: Optional[bool] = None
-    # Medical equipment (for nursing)
-    medical_equipment_complete: Optional[bool] = None
-    oxygen_cylinders: Optional[bool] = None
-    first_aid_kit: Optional[bool] = None
-    defibrillator: Optional[bool] = None
-    # General
-    cleanliness: Optional[bool] = None
+    fuel_level: str  # full, half, low
+    oil_status: bool
+    tire_condition: bool
+    equipment_complete: bool
+    cleanliness: bool
     notes: Optional[str] = None
 
 class DailyCheckResponse(BaseModel):
     id: str
     ambulance_id: str
-    checker_id: str
-    checker_name: str
-    checker_role: str
+    driver_id: str
+    driver_name: str
     date: str
     time: str
-    # Mechanical
-    fuel_level: Optional[str] = None
-    oil_status: Optional[bool] = None
-    tire_condition: Optional[bool] = None
-    electrical_system: Optional[bool] = None
-    mechanical_status: Optional[bool] = None
-    # Medical
-    medical_equipment_complete: Optional[bool] = None
-    oxygen_cylinders: Optional[bool] = None
-    first_aid_kit: Optional[bool] = None
-    defibrillator: Optional[bool] = None
-    # General
-    cleanliness: Optional[bool] = None
+    fuel_level: str
+    oil_status: bool
+    tire_condition: bool
+    equipment_complete: bool
+    cleanliness: bool
     notes: Optional[str] = None
     status: str
 
@@ -163,38 +126,30 @@ class TripResponse(BaseModel):
     status: str  # in_progress, completed
 
 class CaseCreate(BaseModel):
-    referral_number: str
     patient_name: str
     age: int
     gender: str
     case_description: str
-    referral_type: str  # life_saving, emergency
-    department: str
     transfer_from: str
-    transfer_to: str  # المخواه، الملك فهد، الأمير مشاري
+    transfer_to: str
     priority: str = "normal"  # urgent, normal
 
 class CaseUpdate(BaseModel):
-    status: Optional[str] = None  # pending, approved, in_progress, completed
+    status: Optional[str] = None
     assigned_ambulance_id: Optional[str] = None
     assigned_driver_id: Optional[str] = None
-    approved_by_hospital: Optional[bool] = None
     notes: Optional[str] = None
 
 class CaseResponse(BaseModel):
     id: str
-    referral_number: str
     patient_name: str
     age: int
     gender: str
     case_description: str
-    referral_type: str
-    department: str
     transfer_from: str
     transfer_to: str
     priority: str
-    status: str  # pending, approved, in_progress, completed
-    approved_by_hospital: bool
+    status: str
     created_by: str
     created_by_name: str
     created_at: datetime
@@ -208,14 +163,11 @@ class MaintenanceCreate(BaseModel):
     maintenance_type: str  # routine, repair, emergency
     priority: str = "medium"  # high, medium, low
     images: Optional[List[str]] = None  # base64 images
-    invoice_amount: Optional[float] = None
 
 class MaintenanceUpdate(BaseModel):
     status: Optional[str] = None
     notes: Optional[str] = None
     completed_date: Optional[datetime] = None
-    invoice_amount: Optional[float] = None
-    images: Optional[List[str]] = None
 
 class MaintenanceResponse(BaseModel):
     id: str
@@ -231,7 +183,6 @@ class MaintenanceResponse(BaseModel):
     completed_date: Optional[datetime] = None
     notes: Optional[str] = None
     images: Optional[List[str]] = None
-    invoice_amount: Optional[float] = None
 
 class DashboardStats(BaseModel):
     total_ambulances: int
@@ -286,16 +237,9 @@ def require_role(*allowed_roles):
 # Authentication
 @api_router.post("/auth/login")
 async def login(user_login: UserLogin):
-    # Try to find user by email or employee number
-    user = await db.users.find_one({
-        "$or": [
-            {"email": user_login.login},
-            {"employee_number": user_login.login}
-        ]
-    })
-    
+    user = await db.users.find_one({"username": user_login.username})
     if not user or not verify_password(user_login.password, user["password"]):
-        raise HTTPException(status_code=401, detail="Incorrect credentials")
+        raise HTTPException(status_code=401, detail="Incorrect username or password")
     
     access_token = create_access_token(data={"sub": str(user["_id"]), "role": user["role"]})
     return {
@@ -303,8 +247,7 @@ async def login(user_login: UserLogin):
         "token_type": "bearer",
         "user": {
             "id": str(user["_id"]),
-            "email": user["email"],
-            "employee_number": user["employee_number"],
+            "username": user["username"],
             "role": user["role"],
             "name": user["name"]
         }
@@ -314,8 +257,7 @@ async def login(user_login: UserLogin):
 async def get_me(current_user: dict = Depends(get_current_user)):
     return {
         "id": str(current_user["_id"]),
-        "email": current_user["email"],
-        "employee_number": current_user["employee_number"],
+        "username": current_user["username"],
         "role": current_user["role"],
         "name": current_user["name"],
         "phone": current_user.get("phone"),
@@ -325,19 +267,13 @@ async def get_me(current_user: dict = Depends(get_current_user)):
 # Users Management (Admin only)
 @api_router.post("/users/create")
 async def create_user(user: UserCreate, current_user: dict = Depends(require_role(UserRole.ADMIN))):
-    # Check if email or employee number exists
-    existing_user = await db.users.find_one({
-        "$or": [
-            {"email": user.email},
-            {"employee_number": user.employee_number}
-        ]
-    })
+    # Check if username exists
+    existing_user = await db.users.find_one({"username": user.username})
     if existing_user:
-        raise HTTPException(status_code=400, detail="Email or employee number already exists")
+        raise HTTPException(status_code=400, detail="Username already exists")
     
     user_dict = {
-        "email": user.email,
-        "employee_number": user.employee_number,
+        "username": user.username,
         "password": hash_password(user.password),
         "role": user.role,
         "name": user.name,
@@ -349,13 +285,12 @@ async def create_user(user: UserCreate, current_user: dict = Depends(require_rol
     return {"id": str(result.inserted_id), "message": "User created successfully"}
 
 @api_router.get("/users", response_model=List[UserResponse])
-async def get_users(current_user: dict = Depends(require_role(UserRole.ADMIN, UserRole.VIEWER))):
+async def get_users(current_user: dict = Depends(require_role(UserRole.ADMIN))):
     users = await db.users.find().to_list(1000)
     return [
         UserResponse(
             id=str(user["_id"]),
-            email=user["email"],
-            employee_number=user["employee_number"],
+            username=user["username"],
             role=user["role"],
             name=user["name"],
             phone=user.get("phone"),
@@ -407,6 +342,7 @@ async def get_ambulances(current_user: dict = Depends(get_current_user)):
 
 @api_router.put("/ambulances/{ambulance_id}/assign-driver")
 async def assign_driver(ambulance_id: str, driver_id: str, current_user: dict = Depends(require_role(UserRole.ADMIN))):
+    # Verify driver exists and is a driver
     driver = await db.users.find_one({"_id": ObjectId(driver_id), "role": UserRole.DRIVER})
     if not driver:
         raise HTTPException(status_code=404, detail="Driver not found")
@@ -421,68 +357,23 @@ async def assign_driver(ambulance_id: str, driver_id: str, current_user: dict = 
     
     return {"message": "Driver assigned successfully"}
 
-# Schedules (Admin only)
-@api_router.post("/schedules")
-async def create_schedule(schedule: ScheduleCreate, current_user: dict = Depends(require_role(UserRole.ADMIN))):
-    driver = await db.users.find_one({"_id": ObjectId(schedule.driver_id), "role": UserRole.DRIVER})
-    if not driver:
-        raise HTTPException(status_code=404, detail="Driver not found")
-    
-    ambulance = await db.ambulances.find_one({"_id": ObjectId(schedule.ambulance_id)})
-    if not ambulance:
-        raise HTTPException(status_code=404, detail="Ambulance not found")
-    
-    schedule_dict = schedule.dict()
-    schedule_dict["driver_name"] = driver["name"]
-    schedule_dict["ambulance_number"] = ambulance["vehicle_number"]
-    schedule_dict["created_at"] = datetime.utcnow()
-    
-    result = await db.schedules.insert_one(schedule_dict)
-    return {"id": str(result.inserted_id), "message": "Schedule created successfully"}
-
-@api_router.get("/schedules", response_model=List[ScheduleResponse])
-async def get_schedules(driver_id: Optional[str] = None, current_user: dict = Depends(get_current_user)):
-    query = {}
-    
-    # Drivers can only see their own schedules
-    if current_user["role"] == UserRole.DRIVER:
-        query["driver_id"] = str(current_user["_id"])
-    elif driver_id:
-        query["driver_id"] = driver_id
-    
-    schedules = await db.schedules.find(query).sort("shift_date", -1).to_list(1000)
-    
-    return [ScheduleResponse(
-        id=str(s["_id"]),
-        driver_id=s["driver_id"],
-        driver_name=s["driver_name"],
-        ambulance_id=s["ambulance_id"],
-        ambulance_number=s["ambulance_number"],
-        shift_date=s["shift_date"],
-        shift_start=s["shift_start"],
-        shift_end=s["shift_end"],
-        notes=s.get("notes")
-    ) for s in schedules]
-
-@api_router.delete("/schedules/{schedule_id}")
-async def delete_schedule(schedule_id: str, current_user: dict = Depends(require_role(UserRole.ADMIN))):
-    result = await db.schedules.delete_one({"_id": ObjectId(schedule_id)})
-    if result.deleted_count == 0:
-        raise HTTPException(status_code=404, detail="Schedule not found")
-    return {"message": "Schedule deleted successfully"}
-
-# Daily Checks
+# Daily Checks (Drivers)
 @api_router.post("/daily-checks")
-async def create_daily_check(
-    check: DailyCheckCreate,
-    current_user: dict = Depends(require_role(UserRole.DRIVER, UserRole.NURSING, UserRole.MAINTENANCE))
-):
+async def create_daily_check(check: DailyCheckCreate, current_user: dict = Depends(require_role(UserRole.DRIVER))):
+    # Check if already done today
     today = datetime.utcnow().strftime("%Y-%m-%d")
+    existing = await db.daily_checks.find_one({
+        "driver_id": str(current_user["_id"]),
+        "ambulance_id": check.ambulance_id,
+        "date": today
+    })
+    
+    if existing:
+        raise HTTPException(status_code=400, detail="Daily check already completed for this ambulance today")
     
     check_dict = check.dict()
-    check_dict["checker_id"] = str(current_user["_id"])
-    check_dict["checker_name"] = current_user["name"]
-    check_dict["checker_role"] = current_user["role"]
+    check_dict["driver_id"] = str(current_user["_id"])
+    check_dict["driver_name"] = current_user["name"]
     check_dict["date"] = today
     check_dict["time"] = datetime.utcnow().strftime("%H:%M")
     check_dict["status"] = "completed"
@@ -492,36 +383,49 @@ async def create_daily_check(
     return {"id": str(result.inserted_id), "message": "Daily check completed successfully"}
 
 @api_router.get("/daily-checks/today")
-async def get_today_checks(
-    current_user: dict = Depends(require_role(UserRole.DRIVER, UserRole.NURSING, UserRole.MAINTENANCE, UserRole.ADMIN, UserRole.VIEWER))
-):
+async def get_today_checks(current_user: dict = Depends(require_role(UserRole.DRIVER))):
     today = datetime.utcnow().strftime("%Y-%m-%d")
-    query = {"date": today}
-    
-    # Drivers see only their own checks
-    if current_user["role"] == UserRole.DRIVER:
-        query["checker_id"] = str(current_user["_id"])
-    
-    checks = await db.daily_checks.find(query).to_list(100)
+    checks = await db.daily_checks.find({
+        "driver_id": str(current_user["_id"]),
+        "date": today
+    }).to_list(100)
     
     return [DailyCheckResponse(
         id=str(check["_id"]),
         ambulance_id=check["ambulance_id"],
-        checker_id=check["checker_id"],
-        checker_name=check["checker_name"],
-        checker_role=check["checker_role"],
+        driver_id=check["driver_id"],
+        driver_name=check["driver_name"],
         date=check["date"],
         time=check["time"],
-        fuel_level=check.get("fuel_level"),
-        oil_status=check.get("oil_status"),
-        tire_condition=check.get("tire_condition"),
-        electrical_system=check.get("electrical_system"),
-        mechanical_status=check.get("mechanical_status"),
-        medical_equipment_complete=check.get("medical_equipment_complete"),
-        oxygen_cylinders=check.get("oxygen_cylinders"),
-        first_aid_kit=check.get("first_aid_kit"),
-        defibrillator=check.get("defibrillator"),
-        cleanliness=check.get("cleanliness"),
+        fuel_level=check["fuel_level"],
+        oil_status=check["oil_status"],
+        tire_condition=check["tire_condition"],
+        equipment_complete=check["equipment_complete"],
+        cleanliness=check["cleanliness"],
+        notes=check.get("notes"),
+        status=check["status"]
+    ) for check in checks]
+
+@api_router.get("/daily-checks/history")
+async def get_check_history(current_user: dict = Depends(require_role(UserRole.DRIVER, UserRole.ADMIN))):
+    query = {}
+    if current_user["role"] == UserRole.DRIVER:
+        query["driver_id"] = str(current_user["_id"])
+    
+    checks = await db.daily_checks.find(query).sort("created_at", -1).to_list(100)
+    
+    return [DailyCheckResponse(
+        id=str(check["_id"]),
+        ambulance_id=check["ambulance_id"],
+        driver_id=check["driver_id"],
+        driver_name=check["driver_name"],
+        date=check["date"],
+        time=check["time"],
+        fuel_level=check["fuel_level"],
+        oil_status=check["oil_status"],
+        tire_condition=check["tire_condition"],
+        equipment_complete=check["equipment_complete"],
+        cleanliness=check["cleanliness"],
         notes=check.get("notes"),
         status=check["status"]
     ) for check in checks]
@@ -529,6 +433,7 @@ async def get_today_checks(
 # Trips
 @api_router.post("/trips/start")
 async def start_trip(trip: TripStart, current_user: dict = Depends(require_role(UserRole.DRIVER))):
+    # Check if driver has active trip
     active_trip = await db.trips.find_one({
         "driver_id": str(current_user["_id"]),
         "status": "in_progress"
@@ -598,7 +503,7 @@ async def get_my_trips(current_user: dict = Depends(require_role(UserRole.DRIVER
     ) for trip in trips]
 
 @api_router.get("/trips/all")
-async def get_all_trips(current_user: dict = Depends(require_role(UserRole.ADMIN, UserRole.VIEWER))):
+async def get_all_trips(current_user: dict = Depends(require_role(UserRole.ADMIN))):
     trips = await db.trips.find().sort("departure_time", -1).to_list(100)
     
     return [TripResponse(
@@ -616,10 +521,9 @@ async def get_all_trips(current_user: dict = Depends(require_role(UserRole.ADMIN
 
 # Cases
 @api_router.post("/cases")
-async def create_case(case: CaseCreate, current_user: dict = Depends(require_role(UserRole.CASE_ENTRY, UserRole.NURSING, UserRole.ADMIN))):
+async def create_case(case: CaseCreate, current_user: dict = Depends(require_role(UserRole.CASE_ENTRY, UserRole.ADMIN))):
     case_dict = case.dict()
     case_dict["status"] = "pending"
-    case_dict["approved_by_hospital"] = False
     case_dict["created_by"] = str(current_user["_id"])
     case_dict["created_by_name"] = current_user["name"]
     case_dict["created_at"] = datetime.utcnow()
@@ -643,18 +547,14 @@ async def get_cases(current_user: dict = Depends(get_current_user)):
         
         result.append(CaseResponse(
             id=str(case["_id"]),
-            referral_number=case["referral_number"],
             patient_name=case["patient_name"],
             age=case["age"],
             gender=case["gender"],
             case_description=case["case_description"],
-            referral_type=case["referral_type"],
-            department=case["department"],
             transfer_from=case["transfer_from"],
             transfer_to=case["transfer_to"],
             priority=case["priority"],
             status=case["status"],
-            approved_by_hospital=case.get("approved_by_hospital", False),
             created_by=case["created_by"],
             created_by_name=case["created_by_name"],
             created_at=case["created_at"],
@@ -684,7 +584,7 @@ async def update_case(case_id: str, case_update: CaseUpdate, current_user: dict 
 
 # Maintenance
 @api_router.post("/maintenance")
-async def create_maintenance(maintenance: MaintenanceCreate, current_user: dict = Depends(require_role(UserRole.MAINTENANCE, UserRole.DRIVER, UserRole.ADMIN))):
+async def create_maintenance(maintenance: MaintenanceCreate, current_user: dict = Depends(require_role(UserRole.MAINTENANCE, UserRole.ADMIN))):
     maintenance_dict = maintenance.dict()
     maintenance_dict["status"] = "pending"
     maintenance_dict["reported_by"] = str(current_user["_id"])
@@ -718,8 +618,7 @@ async def get_maintenance(current_user: dict = Depends(get_current_user)):
             reported_date=report["reported_date"],
             completed_date=report.get("completed_date"),
             notes=report.get("notes"),
-            images=report.get("images"),
-            invoice_amount=report.get("invoice_amount")
+            images=report.get("images")
         ))
     
     return result
@@ -743,7 +642,7 @@ async def update_maintenance(maintenance_id: str, maintenance_update: Maintenanc
 
 # Dashboard
 @api_router.get("/dashboard/stats")
-async def get_dashboard_stats(current_user: dict = Depends(require_role(UserRole.ADMIN, UserRole.VIEWER))):
+async def get_dashboard_stats(current_user: dict = Depends(require_role(UserRole.ADMIN))):
     total_ambulances = await db.ambulances.count_documents({})
     active_ambulances = await db.ambulances.count_documents({"status": "active"})
     total_drivers = await db.users.count_documents({"role": UserRole.DRIVER})
@@ -785,16 +684,15 @@ async def shutdown_db_client():
 # Initialize admin user if not exists
 @app.on_event("startup")
 async def initialize_admin():
-    admin = await db.users.find_one({"email": "yealzahrani@moh.gov.sa"})
+    admin = await db.users.find_one({"username": "admin"})
     if not admin:
         admin_user = {
-            "email": "yealzahrani@moh.gov.sa",
-            "employee_number": "ADMIN001",
-            "password": hash_password("Yasser1407@"),
+            "username": "admin",
+            "password": hash_password("admin123"),
             "role": UserRole.ADMIN,
-            "name": "ياسر الزهراني - مشرف النقل الإسعافي",
+            "name": "مدير النظام",
             "phone": None,
             "created_at": datetime.utcnow()
         }
         await db.users.insert_one(admin_user)
-        logger.info("Admin user created: email=yealzahrani@moh.gov.sa")
+        logger.info("Admin user created: username=admin, password=admin123")
