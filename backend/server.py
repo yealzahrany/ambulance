@@ -733,6 +733,30 @@ async def update_case(case_id: str, case_update: CaseUpdate, current_user: dict 
     
     return {"message": "Case updated successfully"}
 
+@api_router.put("/cases/{case_id}/approve")
+async def approve_case(case_id: str, current_user: dict = Depends(require_role(UserRole.ADMIN, UserRole.CASE_ENTRY, UserRole.NURSING))):
+    result = await db.cases.update_one(
+        {"_id": ObjectId(case_id)},
+        {"$set": {"status": "approved", "approved_by_hospital": True}}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Case not found")
+    
+    return {"message": "Case approved successfully"}
+
+@api_router.put("/cases/{case_id}/reject")
+async def reject_case(case_id: str, current_user: dict = Depends(require_role(UserRole.ADMIN, UserRole.CASE_ENTRY, UserRole.NURSING))):
+    result = await db.cases.update_one(
+        {"_id": ObjectId(case_id)},
+        {"$set": {"status": "rejected", "approved_by_hospital": False}}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Case not found")
+    
+    return {"message": "Case rejected successfully"}
+
 # Maintenance
 @api_router.post("/maintenance")
 async def create_maintenance(maintenance: MaintenanceCreate, current_user: dict = Depends(require_role(UserRole.MAINTENANCE, UserRole.DRIVER, UserRole.ADMIN))):
