@@ -436,6 +436,25 @@ async def get_ambulances(current_user: dict = Depends(get_current_user)):
     
     return result
 
+@api_router.put("/ambulances/{ambulance_id}")
+async def update_ambulance(ambulance_id: str, ambulance: AmbulanceCreate, current_user: dict = Depends(require_role(UserRole.ADMIN))):
+    result = await db.ambulances.update_one(
+        {"_id": ObjectId(ambulance_id)},
+        {"$set": ambulance.dict()}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Ambulance not found")
+    
+    return {"message": "Ambulance updated successfully"}
+
+@api_router.delete("/ambulances/{ambulance_id}")
+async def delete_ambulance(ambulance_id: str, current_user: dict = Depends(require_role(UserRole.ADMIN))):
+    result = await db.ambulances.delete_one({"_id": ObjectId(ambulance_id)})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Ambulance not found")
+    return {"message": "Ambulance deleted successfully"}
+
 @api_router.put("/ambulances/{ambulance_id}/assign-driver")
 async def assign_driver(ambulance_id: str, driver_id: str, current_user: dict = Depends(require_role(UserRole.ADMIN))):
     driver = await db.users.find_one({"_id": ObjectId(driver_id), "role": UserRole.DRIVER})
