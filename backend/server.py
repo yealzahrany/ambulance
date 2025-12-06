@@ -412,8 +412,12 @@ async def create_ambulance(ambulance: AmbulanceCreate, current_user: dict = Depe
     return {"id": str(result.inserted_id), "message": "Ambulance created successfully"}
 
 @api_router.get("/ambulances", response_model=List[AmbulanceResponse])
-async def get_ambulances(current_user: dict = Depends(get_current_user)):
-    ambulances = await db.ambulances.find().to_list(1000)
+async def get_ambulances(status: Optional[str] = None, current_user: dict = Depends(get_current_user)):
+    query = {}
+    if status:
+        query["status"] = status
+    
+    ambulances = await db.ambulances.find(query).to_list(1000)
     
     # Batch fetch all drivers to avoid N+1 query problem
     driver_ids = [ObjectId(amb["assigned_driver_id"]) for amb in ambulances if amb.get("assigned_driver_id")]
