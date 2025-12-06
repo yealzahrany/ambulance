@@ -643,13 +643,13 @@ async def get_cases(current_user: dict = Depends(get_current_user)):
         
         result.append(CaseResponse(
             id=str(case["_id"]),
-            referral_number=case["referral_number"],
+            referral_number=case.get("referral_number", "N/A"),
             patient_name=case["patient_name"],
             age=case["age"],
             gender=case["gender"],
             case_description=case["case_description"],
-            referral_type=case["referral_type"],
-            department=case["department"],
+            referral_type=case.get("referral_type", "normal"),
+            department=case.get("department", ""),
             transfer_from=case["transfer_from"],
             transfer_to=case["transfer_to"],
             priority=case["priority"],
