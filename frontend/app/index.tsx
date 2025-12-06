@@ -75,9 +75,9 @@ export default function LoginScreen() {
             <Ionicons name="person-outline" size={20} color="#666" style={styles.inputIcon} />
             <TextInput
               style={styles.input}
-              placeholder="اسم المستخدم"
-              value={username}
-              onChangeText={setUsername}
+              placeholder="البريد الإلكتروني أو رقم الموظف"
+              value={loginInput}
+              onChangeText={setLoginInput}
               autoCapitalize="none"
               placeholderTextColor="#999"
             />
