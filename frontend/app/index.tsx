@@ -16,7 +16,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function LoginScreen() {
-  const [username, setUsername] = useState('');
+  const [loginInput, setLoginInput] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -30,14 +30,14 @@ export default function LoginScreen() {
   }, [user, loading]);
 
   const handleLogin = async () => {
-    if (!username || !password) {
-      Alert.alert('خطأ', 'الرجاء إدخال اسم المستخدم وكلمة المرور');
+    if (!loginInput || !password) {
+      Alert.alert('خطأ', 'الرجاء إدخال البريد الإلكتروني أو رقم الموظف وكلمة المرور');
       return;
     }
 
     setIsLoading(true);
     try {
-      await login(username, password);
+      await login(loginInput, password);
     } catch (error: any) {
       Alert.alert('خطأ في تسجيل الدخول', error.message);
     } finally {
