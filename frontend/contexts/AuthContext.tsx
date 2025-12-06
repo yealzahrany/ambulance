@@ -6,7 +6,8 @@ const BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
 
 interface User {
   id: string;
-  username: string;
+  email: string;
+  employee_number: string;
   role: string;
   name: string;
 }
@@ -15,7 +16,7 @@ interface AuthContextType {
   user: User | null;
   token: string | null;
   loading: boolean;
-  login: (username: string, password: string) => Promise<void>;
+  login: (login: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
