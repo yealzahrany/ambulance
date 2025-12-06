@@ -356,8 +356,8 @@ async def get_users(current_user: dict = Depends(require_role(UserRole.ADMIN, Us
     return [
         UserResponse(
             id=str(user["_id"]),
-            email=user["email"],
-            employee_number=user["employee_number"],
+            email=user.get("email", "N/A"),
+            employee_number=user.get("employee_number", "N/A"),
             role=user["role"],
             name=user["name"],
             phone=user.get("phone"),
