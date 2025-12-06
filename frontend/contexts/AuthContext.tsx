@@ -48,10 +48,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const login = async (username: string, password: string) => {
+  const login = async (login: string, password: string) => {
     try {
       const response = await axios.post(`${BACKEND_URL}/api/auth/login`, {
-        username,
+        login,
         password
       });
 
