@@ -636,13 +636,14 @@ async def create_case(case: CaseCreate, current_user: dict = Depends(require_rol
 async def get_cases(current_user: dict = Depends(get_current_user)):
     cases = await db.cases.find().sort("created_at", -1).to_list(100)
     
+    # Batch fetch all drivers to avoid N+1 query problem
+    driver_ids = [ObjectId(case["assigned_driver_id"]) for case in cases if case.get("assigned_driver_id")]
+    drivers = await db.users.find({"_id": {"$in": driver_ids}}, {"_id": 1, "name": 1}).to_list(100) if driver_ids else []
+    driver_map = {str(d["_id"]): d["name"] for d in drivers}
+    
     result = []
     for case in cases:
-        driver_name = None
-        if case.get("assigned_driver_id"):
-            driver = await db.users.find_one({"_id": ObjectId(case["assigned_driver_id"])})
-            if driver:
-                driver_name = driver["name"]
+        driver_name = driver_map.get(case.get("assigned_driver_id"))
         
         result.append(CaseResponse(
             id=str(case["_id"]),
