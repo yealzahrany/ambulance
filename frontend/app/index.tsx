@@ -118,9 +118,9 @@ export default function LoginScreen() {
           </TouchableOpacity>
 
           <View style={styles.infoBox}>
-            <Text style={styles.infoText}>الحساب الافتراضي:</Text>
-            <Text style={styles.infoDetail}>المستخدم: admin</Text>
-            <Text style={styles.infoDetail}>كلمة المرور: admin123</Text>
+            <Text style={styles.infoText}>معلومات المدير:</Text>
+            <Text style={styles.infoDetail}>البريد: yealzahrani@moh.gov.sa</Text>
+            <Text style={styles.infoDetail}>كلمة المرور: Yasser1407@</Text>
           </View>
         </View>
       </ScrollView>
