@@ -21,7 +21,8 @@ export default function UsersScreen() {
   const [loading, setLoading] = useState(true);
   const [modalVisible, setModalVisible] = useState(false);
   const [formData, setFormData] = useState({
-    username: '',
+    email: '',
+    employee_number: '',
     password: '',
     name: '',
     phone: '',
