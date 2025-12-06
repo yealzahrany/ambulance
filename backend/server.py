@@ -42,17 +42,20 @@ class UserRole:
     ADMIN = "admin"
     DRIVER = "driver"
     CASE_ENTRY = "case_entry"
+    NURSING = "nursing"
     MAINTENANCE = "maintenance"
+    VIEWER = "viewer"
 
 class UserCreate(BaseModel):
-    username: str
+    email: str
+    employee_number: str
     password: str
     role: str
     name: str
     phone: Optional[str] = None
 
 class UserLogin(BaseModel):
-    username: str
+    login: str  # email or employee_number
     password: str
 
 class UserResponse(BaseModel):
