@@ -56,6 +56,13 @@ class UserCreate(BaseModel):
     name: str
     phone: Optional[str] = None
 
+class UserUpdate(BaseModel):
+    email: Optional[EmailStr] = None
+    employee_number: Optional[str] = None
+    password: Optional[str] = None
+    name: Optional[str] = None
+    phone: Optional[str] = None
+
 class UserLogin(BaseModel):
     login: str  # email or employee_number
     password: str
