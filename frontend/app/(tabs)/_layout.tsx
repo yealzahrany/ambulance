@@ -202,6 +202,125 @@ export default function TabsLayout() {
           }}
         />
         <Tabs.Screen
+          name="daily-check"
+          options={{
+            title: 'التشييك',
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="checkmark-circle" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="maintenance"
+          options={{
+            title: 'الصيانة',
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="build" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="profile"
+          options={{
+            title: 'الملف',
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="person" size={size} color={color} />
+            ),
+          }}
+        />
+      </Tabs>
+    );
+  }
+
+  // Nursing tabs
+  if (user.role === 'nursing') {
+    return (
+      <Tabs
+        screenOptions={{
+          tabBarActiveTintColor: '#9c27b0',
+          tabBarInactiveTintColor: '#666',
+          headerShown: true,
+          tabBarStyle: {
+            height: 60,
+            paddingBottom: 8,
+            paddingTop: 8,
+          },
+        }}
+      >
+        <Tabs.Screen
+          name="index"
+          options={{
+            title: 'الرئيسية',
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="home" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="cases"
+          options={{
+            title: 'الحالات',
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="document-text" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="daily-check"
+          options={{
+            title: 'التشييك الطبي',
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="medkit" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="profile"
+          options={{
+            title: 'الملف',
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="person" size={size} color={color} />
+            ),
+          }}
+        />
+      </Tabs>
+    );
+  }
+
+  // Viewer tabs (View Only)
+  if (user.role === 'viewer') {
+    return (
+      <Tabs
+        screenOptions={{
+          tabBarActiveTintColor: '#607d8b',
+          tabBarInactiveTintColor: '#666',
+          headerShown: true,
+          tabBarStyle: {
+            height: 60,
+            paddingBottom: 8,
+            paddingTop: 8,
+          },
+        }}
+      >
+        <Tabs.Screen
+          name="index"
+          options={{
+            title: 'الرئيسية',
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="home" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="cases"
+          options={{
+            title: 'الحالات',
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="document-text" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
           name="maintenance"
           options={{
             title: 'الصيانة',
