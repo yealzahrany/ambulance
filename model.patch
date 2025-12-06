@@ -1,13 +1,18 @@
-diff --git a/backend/.env b/backend/.env
-index 0f4322c..b675162 100644
---- a/backend/.env
-+++ b/backend/.env
-@@ -1,2 +1,4 @@
--MONGO_URL="mongodb://localhost:27017"
--DB_NAME="test_database"
-\ No newline at end of file
-+MONGO_URL=mongodb://127.0.0.1:27017/
-+DB_NAME=prod
-+SECRET_KEY=k8174QJyw2ABMZpQWAdh-HuJC2ZpDJnU2A8X_FzVrYY
-+CORS_ORIGINS=*
-\ No newline at end of file
+diff --git a/model.patch b/model.patch
+index 7b03ba4..e69de29 100644
+--- a/model.patch
++++ b/model.patch
+@@ -1,13 +0,0 @@
+-diff --git a/backend/.env b/backend/.env
+-index 0f4322c..b675162 100644
+---- a/backend/.env
+-+++ b/backend/.env
+-@@ -1,2 +1,4 @@
+--MONGO_URL="mongodb://localhost:27017"
+--DB_NAME="test_database"
+-\ No newline at end of file
+-+MONGO_URL=mongodb://127.0.0.1:27017/
+-+DB_NAME=prod
+-+SECRET_KEY=k8174QJyw2ABMZpQWAdh-HuJC2ZpDJnU2A8X_FzVrYY
+-+CORS_ORIGINS=*
+-\ No newline at end of file
