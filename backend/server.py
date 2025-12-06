@@ -744,6 +744,12 @@ async def create_maintenance(maintenance: MaintenanceCreate, current_user: dict 
     maintenance_dict["completed_date"] = None
     maintenance_dict["notes"] = None
     
+    # تلقائياً: تحويل الإسعاف إلى خارج الخدمة
+    await db.ambulances.update_one(
+        {"_id": ObjectId(maintenance.ambulance_id)},
+        {"$set": {"status": "maintenance"}}
+    )
+    
     result = await db.maintenance.insert_one(maintenance_dict)
     return {"id": str(result.inserted_id), "message": "Maintenance report created successfully"}
 
