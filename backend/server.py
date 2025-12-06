@@ -373,6 +373,27 @@ async def get_users(current_user: dict = Depends(require_role(UserRole.ADMIN, Us
         for user in users
     ]
 
+@api_router.put("/users/{user_id}")
+async def update_user(user_id: str, user_update: UserUpdate, current_user: dict = Depends(require_role(UserRole.ADMIN))):
+    update_data = {k: v for k, v in user_update.dict().items() if v is not None}
+    
+    if not update_data:
+        raise HTTPException(status_code=400, detail="No data to update")
+    
+    # Hash password if provided
+    if "password" in update_data:
+        update_data["password"] = hash_password(update_data["password"])
+    
+    result = await db.users.update_one(
+        {"_id": ObjectId(user_id)},
+        {"$set": update_data}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    return {"message": "User updated successfully"}
+
 @api_router.delete("/users/{user_id}")
 async def delete_user(user_id: str, current_user: dict = Depends(require_role(UserRole.ADMIN))):
     result = await db.users.delete_one({"_id": ObjectId(user_id)})
