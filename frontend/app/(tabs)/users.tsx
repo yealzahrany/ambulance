@@ -47,7 +47,7 @@ export default function UsersScreen() {
   };
 
   const handleCreate = async () => {
-    if (!formData.username || !formData.password || !formData.name) {
+    if (!formData.email || !formData.employee_number || !formData.password || !formData.name) {
       Alert.alert('خطأ', 'الرجاء إدخال جميع الحقول المطلوبة');
       return;
     }
@@ -58,7 +58,8 @@ export default function UsersScreen() {
       Alert.alert('نجاح', 'تم إضافة المستخدم بنجاح');
       setModalVisible(false);
       setFormData({
-        username: '',
+        email: '',
+        employee_number: '',
         password: '',
         name: '',
         phone: '',
@@ -98,13 +99,17 @@ export default function UsersScreen() {
   const getRoleLabel = (role: string) => {
     switch (role) {
       case 'admin':
-        return 'مدير';
+        return 'مدير النظام';
       case 'driver':
-        return 'سائق';
+        return 'مسعف / سائق';
       case 'case_entry':
-        return 'مدخل حالات';
+        return 'قسم الإحالة';
+      case 'nursing':
+        return 'قسم التمريض';
       case 'maintenance':
-        return 'صيانة';
+        return 'قسم الصيانة';
+      case 'viewer':
+        return 'حساب متابعة';
       default:
         return role;
     }
@@ -118,8 +123,12 @@ export default function UsersScreen() {
         return '#0066cc';
       case 'case_entry':
         return '#4caf50';
+      case 'nursing':
+        return '#9c27b0';
       case 'maintenance':
         return '#ff9800';
+      case 'viewer':
+        return '#607d8b';
       default:
         return '#666';
     }
@@ -142,7 +151,8 @@ export default function UsersScreen() {
               <Ionicons name="person-circle" size={50} color={getRoleColor(user.role)} />
               <View style={styles.userDetails}>
                 <Text style={styles.userName}>{user.name}</Text>
-                <Text style={styles.username}>@{user.username}</Text>
+                <Text style={styles.userEmail}>{user.email}</Text>
+                <Text style={styles.employeeNumber}>رقم الموظف: {user.employee_number}</Text>
                 <View style={[styles.roleBadge, { backgroundColor: getRoleColor(user.role) }]}>
                   <Text style={styles.roleText}>{getRoleLabel(user.role)}</Text>
                 </View>
@@ -180,7 +190,7 @@ export default function UsersScreen() {
           <View style={styles.modalContent}>
             <KeyboardAwareScrollView>
               <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>إضافة مستخدم جديد</Text>
+                <Text style={styles.modalTitle}>إضافة موظف جديد</Text>
                 <TouchableOpacity onPress={() => setModalVisible(false)}>
                   <Ionicons name="close" size={28} color="#666" />
                 </TouchableOpacity>
@@ -188,10 +198,18 @@ export default function UsersScreen() {
 
               <TextInput
                 style={styles.input}
-                placeholder="اسم المستخدم"
-                value={formData.username}
-                onChangeText={(text) => setFormData({ ...formData, username: text })}
+                placeholder="البريد الإلكتروني"
+                value={formData.email}
+                onChangeText={(text) => setFormData({ ...formData, email: text })}
                 autoCapitalize="none"
+                keyboardType="email-address"
+              />
+
+              <TextInput
+                style={styles.input}
+                placeholder="رقم الموظف"
+                value={formData.employee_number}
+                onChangeText={(text) => setFormData({ ...formData, employee_number: text })}
               />
 
               <TextInput
@@ -217,59 +235,118 @@ export default function UsersScreen() {
                 keyboardType="phone-pad"
               />
 
-              <Text style={styles.label}>نوع الحساب</Text>
-              <View style={styles.roleButtons}>
+              <Text style={styles.label}>الدور الوظيفي</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.roleScroll}>
                 <TouchableOpacity
                   style={[
                     styles.roleButton,
-                    formData.role === 'driver' && styles.roleButtonActive,
+                    formData.role === 'driver' && { backgroundColor: '#0066cc' },
                   ]}
                   onPress={() => setFormData({ ...formData, role: 'driver' })}
                 >
+                  <Ionicons
+                    name="car-sport"
+                    size={24}
+                    color={formData.role === 'driver' ? '#fff' : '#666'}
+                  />
                   <Text
                     style={[
                       styles.roleButtonText,
                       formData.role === 'driver' && styles.roleButtonTextActive,
                     ]}
                   >
-                    سائق
+                    مسعف / سائق
                   </Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
                   style={[
                     styles.roleButton,
-                    formData.role === 'case_entry' && styles.roleButtonActive,
+                    formData.role === 'case_entry' && { backgroundColor: '#4caf50' },
                   ]}
                   onPress={() => setFormData({ ...formData, role: 'case_entry' })}
                 >
+                  <Ionicons
+                    name="document-text"
+                    size={24}
+                    color={formData.role === 'case_entry' ? '#fff' : '#666'}
+                  />
                   <Text
                     style={[
                       styles.roleButtonText,
                       formData.role === 'case_entry' && styles.roleButtonTextActive,
                     ]}
                   >
-                    مدخل حالات
+                    قسم الإحالة
                   </Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
                   style={[
                     styles.roleButton,
-                    formData.role === 'maintenance' && styles.roleButtonActive,
+                    formData.role === 'nursing' && { backgroundColor: '#9c27b0' },
+                  ]}
+                  onPress={() => setFormData({ ...formData, role: 'nursing' })}
+                >
+                  <Ionicons
+                    name="medkit"
+                    size={24}
+                    color={formData.role === 'nursing' ? '#fff' : '#666'}
+                  />
+                  <Text
+                    style={[
+                      styles.roleButtonText,
+                      formData.role === 'nursing' && styles.roleButtonTextActive,
+                    ]}
+                  >
+                    قسم التمريض
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[
+                    styles.roleButton,
+                    formData.role === 'maintenance' && { backgroundColor: '#ff9800' },
                   ]}
                   onPress={() => setFormData({ ...formData, role: 'maintenance' })}
                 >
+                  <Ionicons
+                    name="build"
+                    size={24}
+                    color={formData.role === 'maintenance' ? '#fff' : '#666'}
+                  />
                   <Text
                     style={[
                       styles.roleButtonText,
                       formData.role === 'maintenance' && styles.roleButtonTextActive,
                     ]}
                   >
-                    صيانة
+                    قسم الصيانة
                   </Text>
                 </TouchableOpacity>
-              </View>
+
+                <TouchableOpacity
+                  style={[
+                    styles.roleButton,
+                    formData.role === 'viewer' && { backgroundColor: '#607d8b' },
+                  ]}
+                  onPress={() => setFormData({ ...formData, role: 'viewer' })}
+                >
+                  <Ionicons
+                    name="eye"
+                    size={24}
+                    color={formData.role === 'viewer' ? '#fff' : '#666'}
+                  />
+                  <Text
+                    style={[
+                      styles.roleButtonText,
+                      formData.role === 'viewer' && styles.roleButtonTextActive,
+                    ]}
+                  >
+                    حساب متابعة
+                  </Text>
+                </TouchableOpacity>
+              </ScrollView>
 
               <TouchableOpacity
                 style={[styles.submitButton, submitting && styles.submitButtonDisabled]}
@@ -279,7 +356,7 @@ export default function UsersScreen() {
                 {submitting ? (
                   <ActivityIndicator color="#fff" />
                 ) : (
-                  <Text style={styles.submitButtonText}>إضافة</Text>
+                  <Text style={styles.submitButtonText}>إضافة الموظف</Text>
                 )}
               </TouchableOpacity>
             </KeyboardAwareScrollView>
@@ -333,10 +410,16 @@ const styles = StyleSheet.create({
     color: '#1a1a1a',
     textAlign: 'right',
   },
-  username: {
-    fontSize: 14,
+  userEmail: {
+    fontSize: 13,
     color: '#666',
     marginTop: 4,
+    textAlign: 'right',
+  },
+  employeeNumber: {
+    fontSize: 12,
+    color: '#999',
+    marginTop: 2,
     textAlign: 'right',
   },
   roleBadge: {
@@ -408,25 +491,22 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     textAlign: 'right',
   },
-  roleButtons: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  roleScroll: {
     marginBottom: 24,
   },
   roleButton: {
-    flex: 1,
     backgroundColor: '#f5f5f5',
-    padding: 12,
-    borderRadius: 8,
-    marginHorizontal: 4,
+    padding: 16,
+    borderRadius: 12,
+    marginRight: 12,
     alignItems: 'center',
-  },
-  roleButtonActive: {
-    backgroundColor: '#0066cc',
+    minWidth: 120,
   },
   roleButtonText: {
-    fontSize: 14,
+    fontSize: 13,
     color: '#666',
+    marginTop: 8,
+    textAlign: 'center',
   },
   roleButtonTextActive: {
     color: '#fff',
