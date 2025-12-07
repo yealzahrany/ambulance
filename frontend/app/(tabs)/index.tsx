@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
   logoContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'flex-end',
     backgroundColor: '#fff',
     padding: 16,
     borderRadius: 12,
@@ -237,9 +237,9 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   headerLogo: {
-    width: 60,
-    height: 60,
-    marginLeft: 12,
+    width: 80,
+    height: 80,
+    marginLeft: 16,
   },
   headerTitles: {
     flex: 1,
