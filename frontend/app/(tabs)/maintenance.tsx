@@ -275,6 +275,16 @@ export default function MaintenanceScreen() {
                   {formatDate(report.reported_date)}
                 </Text>
               </View>
+
+              {report.status === 'pending' && (
+                <TouchableOpacity
+                  style={styles.closeButton}
+                  onPress={() => handleCloseMaintenance(report.id, report.ambulance_number)}
+                >
+                  <Ionicons name="checkmark-done" size={20} color="#fff" />
+                  <Text style={styles.closeButtonText}>إغلاق البلاغ وإعادة للخدمة</Text>
+                </TouchableOpacity>
+              )}
             </View>
           </View>
         ))}
