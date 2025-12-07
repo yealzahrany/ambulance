@@ -216,16 +216,22 @@ class APITester:
         response = self.make_request("PUT", f"/cases/{self.test_case_id}", self.driver_token, update_data)
         if response and response.status_code == 403:
             print("✅ Case update by unauthorized user correctly denied")
+        elif response:
+            print(f"❌ Case update by unauthorized user should have failed with 403, got: {response.status_code}")
+            print(f"   Response: {response.text}")
         else:
-            print(f"❌ Case update by unauthorized user should have failed with 403: {response.status_code if response else 'No response'}")
+            print("❌ No response received for case update by unauthorized user")
         
         # Test 4: Delete case by unauthorized user (should fail)
         print("\n4. Testing case delete by unauthorized user...")
         response = self.make_request("DELETE", f"/cases/{self.test_case_id}", self.driver_token)
         if response and response.status_code == 403:
             print("✅ Case delete by unauthorized user correctly denied")
+        elif response:
+            print(f"❌ Case delete by unauthorized user should have failed with 403, got: {response.status_code}")
+            print(f"   Response: {response.text}")
         else:
-            print(f"❌ Case delete by unauthorized user should have failed with 403: {response.status_code if response else 'No response'}")
+            print("❌ No response received for case delete by unauthorized user")
         
         # Test 5: Delete case by admin (should succeed)
         print("\n5. Testing case delete by admin...")
