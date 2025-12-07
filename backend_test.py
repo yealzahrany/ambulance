@@ -176,6 +176,8 @@ class APITester:
             print("❌ No test case available for testing")
             return False
         
+        test_results = []
+        
         # Test 1: Update case by creator (should succeed)
         print("\n1. Testing case update by creator...")
         update_data = {
@@ -194,10 +196,12 @@ class APITester:
         response = self.make_request("PUT", f"/cases/{self.test_case_id}", self.case_entry_token, update_data)
         if response and response.status_code == 200:
             print("✅ Case update by creator successful")
+            test_results.append(True)
         else:
             print(f"❌ Case update by creator failed: {response.status_code if response else 'No response'}")
             if response:
                 print(f"   Response: {response.text}")
+            test_results.append(False)
         
         # Test 2: Update case by admin (should succeed)
         print("\n2. Testing case update by admin...")
@@ -206,45 +210,54 @@ class APITester:
         response = self.make_request("PUT", f"/cases/{self.test_case_id}", self.admin_token, update_data)
         if response and response.status_code == 200:
             print("✅ Case update by admin successful")
+            test_results.append(True)
         else:
             print(f"❌ Case update by admin failed: {response.status_code if response else 'No response'}")
             if response:
                 print(f"   Response: {response.text}")
+            test_results.append(False)
         
         # Test 3: Update case by unauthorized user (should fail)
         print("\n3. Testing case update by unauthorized user...")
         response = self.make_request("PUT", f"/cases/{self.test_case_id}", self.driver_token, update_data)
         if response and response.status_code == 403:
             print("✅ Case update by unauthorized user correctly denied")
+            test_results.append(True)
         elif response:
             print(f"❌ Case update by unauthorized user should have failed with 403, got: {response.status_code}")
             print(f"   Response: {response.text}")
+            test_results.append(False)
         else:
             print("❌ No response received for case update by unauthorized user")
+            test_results.append(False)
         
         # Test 4: Delete case by unauthorized user (should fail)
         print("\n4. Testing case delete by unauthorized user...")
         response = self.make_request("DELETE", f"/cases/{self.test_case_id}", self.driver_token)
         if response and response.status_code == 403:
             print("✅ Case delete by unauthorized user correctly denied")
+            test_results.append(True)
         elif response:
             print(f"❌ Case delete by unauthorized user should have failed with 403, got: {response.status_code}")
             print(f"   Response: {response.text}")
+            test_results.append(False)
         else:
             print("❌ No response received for case delete by unauthorized user")
+            test_results.append(False)
         
         # Test 5: Delete case by admin (should succeed)
         print("\n5. Testing case delete by admin...")
         response = self.make_request("DELETE", f"/cases/{self.test_case_id}", self.admin_token)
         if response and response.status_code == 200:
             print("✅ Case delete by admin successful")
-            return True
+            test_results.append(True)
         else:
             print(f"❌ Case delete by admin failed: {response.status_code if response else 'No response'}")
             if response:
                 print(f"   Response: {response.text}")
+            test_results.append(False)
         
-        return False
+        return all(test_results)
     
     def test_users_api(self):
         """Test Users update operations"""
