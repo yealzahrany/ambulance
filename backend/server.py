@@ -568,29 +568,37 @@ async def get_today_checks(
     today = datetime.utcnow().strftime("%Y-%m-%d")
     query = {"date": today}
     
-    # Drivers see only their own checks
+    # Drivers and nursing see checks based on their type
     if current_user["role"] == UserRole.DRIVER:
-        query["checker_id"] = str(current_user["_id"])
+        query["check_type"] = "driver"
+    elif current_user["role"] == UserRole.NURSING:
+        query["check_type"] = "nursing"
     
     checks = await db.daily_checks.find(query).to_list(100)
+    
+    # Batch fetch ambulances to get vehicle numbers
+    ambulance_ids = [ObjectId(check["ambulance_id"]) for check in checks]
+    ambulances = await db.ambulances.find({"_id": {"$in": ambulance_ids}}, {"_id": 1, "vehicle_number": 1}).to_list(100) if ambulance_ids else []
+    ambulance_map = {str(a["_id"]): a["vehicle_number"] for a in ambulances}
     
     return [DailyCheckResponse(
         id=str(check["_id"]),
         ambulance_id=check["ambulance_id"],
+        ambulance_number=ambulance_map.get(check["ambulance_id"], "غير معروف"),
         checker_id=check["checker_id"],
         checker_name=check["checker_name"],
         checker_role=check["checker_role"],
+        check_type=check.get("check_type", "driver"),
         date=check["date"],
         time=check["time"],
         fuel_level=check.get("fuel_level"),
-        oil_status=check.get("oil_status"),
+        exterior_condition=check.get("exterior_condition"),
         tire_condition=check.get("tire_condition"),
-        electrical_system=check.get("electrical_system"),
-        mechanical_status=check.get("mechanical_status"),
-        medical_equipment_complete=check.get("medical_equipment_complete"),
-        oxygen_cylinders=check.get("oxygen_cylinders"),
-        first_aid_kit=check.get("first_aid_kit"),
-        defibrillator=check.get("defibrillator"),
+        cabin_condition=check.get("cabin_condition"),
+        cleanliness=check.get("cleanliness"),
+        cabin_cleanliness=check.get("cabin_cleanliness"),
+        medical_equipment=check.get("medical_equipment"),
+        oxygen_level=check.get("oxygen_level"),
         cleanliness=check.get("cleanliness"),
         notes=check.get("notes"),
         status=check["status"]
