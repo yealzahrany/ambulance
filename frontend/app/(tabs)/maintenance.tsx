@@ -112,10 +112,33 @@ export default function MaintenanceScreen() {
       });
       loadData();
     } catch (error: any) {
-      Alert.alert('خطأ', error.response?.data?.detail || 'فشل إضافة التقرير');
+      Alert.alert('خطأ', error.response?.data?.detail || 'فشل إضافة تقرير الصيانة');
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleCloseMaintenance = (maintenanceId: string, ambulanceNumber: string) => {
+    Alert.alert(
+      'إغلاق بلاغ الصيانة',
+      `هل أنت متأكد من إغلاق بلاغ الصيانة للإسعاف ${ambulanceNumber} وإعادته للخدمة؟`,
+      [
+        { text: 'إلغاء', style: 'cancel' },
+        {
+          text: 'إغلاق وإعادة للخدمة',
+          style: 'default',
+          onPress: async () => {
+            try {
+              await api.put(`/maintenance/${maintenanceId}/close`);
+              Alert.alert('نجاح', 'تم إغلاق البلاغ وإعادة الإسعاف للخدمة');
+              loadData();
+            } catch (error) {
+              Alert.alert('خطأ', 'فشل إغلاق بلاغ الصيانة');
+            }
+          },
+        },
+      ]
+    );
   };
 
   const getStatusColor = (status: string) => {
