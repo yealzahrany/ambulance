@@ -15,25 +15,40 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../utils/api';
+import { useAuth } from '../../contexts/AuthContext';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { Picker } from '@react-native-picker/picker';
 
 export default function DailyCheckScreen() {
+  const { user } = useAuth();
   const [checks, setChecks] = useState<any[]>([]);
   const [ambulances, setAmbulances] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
-  const [formData, setFormData] = useState({
+  const [submitting, setSubmitting] = useState(false);
+
+  // Driver form data
+  const [driverFormData, setDriverFormData] = useState({
     ambulance_id: '',
+    check_type: 'driver',
     fuel_level: 'full',
-    oil_status: true,
-    tire_condition: true,
-    equipment_complete: true,
-    cleanliness: true,
+    exterior_condition: 'excellent',
+    tire_condition: 'excellent',
+    cabin_condition: 'excellent',
+    cleanliness: 'excellent',
     notes: '',
   });
-  const [submitting, setSubmitting] = useState(false);
+
+  // Nursing form data
+  const [nursingFormData, setNursingFormData] = useState({
+    ambulance_id: '',
+    check_type: 'nursing',
+    cabin_cleanliness: 'excellent',
+    medical_equipment: 'complete',
+    oxygen_level: 'full',
+    notes: '',
+  });
 
   useEffect(() => {
     loadData();
@@ -47,9 +62,9 @@ export default function DailyCheckScreen() {
         api.get('/ambulances'),
       ]);
       setChecks(checksRes.data);
-      setAmbulances(ambulancesRes.data);
+      setAmbulances(ambulancesRes.data.filter((a: any) => a.status === 'active'));
     } catch (error) {
-      console.error('Error loading checks:', error);
+      console.error('Error loading data:', error);
       Alert.alert('خطأ', 'فشل تحميل البيانات');
     } finally {
       setLoading(false);
@@ -62,45 +77,89 @@ export default function DailyCheckScreen() {
     setRefreshing(false);
   };
 
-  const handleSubmit = async () => {
-    if (!formData.ambulance_id) {
-      Alert.alert('خطأ', 'الرجاء اختيار إسعاف');
+  const handleSubmitDriver = async () => {
+    if (!driverFormData.ambulance_id) {
+      Alert.alert('خطأ', 'الرجاء اختيار الإسعاف');
       return;
     }
 
     try {
       setSubmitting(true);
-      await api.post('/daily-checks', formData);
-      Alert.alert('نجاح', 'تم حفظ التشييك اليومي بنجاح');
+      await api.post('/daily-checks', driverFormData);
+      Alert.alert('نجاح', 'تم إجراء التشييك اليومي بنجاح');
       setModalVisible(false);
-      setFormData({
+      setDriverFormData({
         ambulance_id: '',
+        check_type: 'driver',
         fuel_level: 'full',
-        oil_status: true,
-        tire_condition: true,
-        equipment_complete: true,
-        cleanliness: true,
+        exterior_condition: 'excellent',
+        tire_condition: 'excellent',
+        cabin_condition: 'excellent',
+        cleanliness: 'excellent',
         notes: '',
       });
       loadData();
     } catch (error: any) {
-      Alert.alert('خطأ', error.response?.data?.detail || 'فشل حفظ التشييك');
+      Alert.alert('خطأ', error.response?.data?.detail || 'فشل إجراء التشييك');
     } finally {
       setSubmitting(false);
     }
   };
 
-  const getFuelLevelLabel = (level: string) => {
-    switch (level) {
-      case 'full':
-        return 'ممتلئ';
-      case 'half':
-        return 'نصف ممتلئ';
-      case 'low':
-        return 'منخفض';
-      default:
-        return level;
+  const handleSubmitNursing = async () => {
+    if (!nursingFormData.ambulance_id) {
+      Alert.alert('خطأ', 'الرجاء اختيار الإسعاف');
+      return;
     }
+
+    try {
+      setSubmitting(true);
+      await api.post('/daily-checks', nursingFormData);
+      Alert.alert('نجاح', 'تم إجراء التشييك الطبي بنجاح');
+      setModalVisible(false);
+      setNursingFormData({
+        ambulance_id: '',
+        check_type: 'nursing',
+        cabin_cleanliness: 'excellent',
+        medical_equipment: 'complete',
+        oxygen_level: 'full',
+        notes: '',
+      });
+      loadData();
+    } catch (error: any) {
+      Alert.alert('خطأ', error.response?.data?.detail || 'فشل إجراء التشييك');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const getStatusColor = (value: string) => {
+    if (value === 'excellent' || value === 'full' || value === 'complete') return '#4caf50';
+    if (value === 'good' || value === 'half' || value === 'incomplete') return '#ff9800';
+    return '#f44336';
+  };
+
+  const getStatusLabel = (value: string) => {
+    const labels: any = {
+      excellent: 'ممتاز',
+      good: 'جيد',
+      needs_attention: 'يحتاج عناية',
+      needs_cleaning: 'يحتاج تنظيف',
+      needs_replacement: 'يحتاج استبدال',
+      full: 'ممتلئ',
+      half: 'نصف',
+      low: 'منخفض',
+      quarter: 'ربع',
+      empty: 'فارغ',
+      complete: 'مكتمل',
+      incomplete: 'غير مكتمل',
+      needs_maintenance: 'يحتاج صيانة',
+    };
+    return labels[value] || value;
+  };
+
+  const formatTime = (time: string) => {
+    return time;
   };
 
   if (loading) {
@@ -111,6 +170,9 @@ export default function DailyCheckScreen() {
     );
   }
 
+  const isDriver = user?.role === 'driver';
+  const isNursing = user?.role === 'nursing';
+
   return (
     <View style={styles.container}>
       <ScrollView
@@ -119,76 +181,171 @@ export default function DailyCheckScreen() {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       >
-        <Text style={styles.sectionTitle}>التشييك اليومي</Text>
-
-        {checks.length > 0 ? (
+        {checks.length === 0 ? (
+          <View style={styles.emptyState}>
+            <Ionicons
+              name={isNursing ? 'medkit-outline' : 'checkmark-circle-outline'}
+              size={64}
+              color="#ccc"
+            />
+            <Text style={styles.emptyText}>
+              لم يتم إجراء أي تشييك اليوم
+            </Text>
+          </View>
+        ) : (
           checks.map((check) => (
             <View key={check.id} style={styles.checkCard}>
               <View style={styles.checkHeader}>
-                <Ionicons name="checkmark-done-circle" size={32} color="#4caf50" />
-                <View style={styles.checkInfo}>
-                  <Text style={styles.checkTime}>
-                    {check.time} - {check.date}
-                  </Text>
-                  <Text style={styles.ambulanceLabel}>
-                    الإسعاف: {check.ambulance_id}
-                  </Text>
+                <View style={styles.checkHeaderLeft}>
+                  <Ionicons
+                    name={check.check_type === 'nursing' ? 'medkit' : 'car'}
+                    size={32}
+                    color={check.check_type === 'nursing' ? '#9c27b0' : '#0066cc'}
+                  />
+                  <View style={styles.checkInfo}>
+                    <Text style={styles.ambulanceNumber}>
+                      {check.ambulance_number}
+                    </Text>
+                    <Text style={styles.checkType}>
+                      {check.check_type === 'nursing' ? 'تشييك طبي' : 'تشييك سائق'}
+                    </Text>
+                  </View>
                 </View>
+                <Text style={styles.checkTime}>{formatTime(check.time)}</Text>
               </View>
 
-              <View style={styles.checkItems}>
-                <CheckItem
-                  icon="water"
-                  label="الوقود"
-                  value={getFuelLevelLabel(check.fuel_level)}
-                  status="info"
-                />
-                <CheckItem
-                  icon="oil"
-                  label="الزيت"
-                  value={check.oil_status ? 'جيد' : 'يحتاج فحص'}
-                  status={check.oil_status ? 'success' : 'error'}
-                />
-                <CheckItem
-                  icon="disc"
-                  label="الإطارات"
-                  value={check.tire_condition ? 'جيدة' : 'تحتاج فحص'}
-                  status={check.tire_condition ? 'success' : 'error'}
-                />
-                <CheckItem
-                  icon="medical"
-                  label="المعدات"
-                  value={check.equipment_complete ? 'كاملة' : 'ناقصة'}
-                  status={check.equipment_complete ? 'success' : 'error'}
-                />
-                <CheckItem
-                  icon="sparkles"
-                  label="النظافة"
-                  value={check.cleanliness ? 'نظيفة' : 'تحتاج تنظيف'}
-                  status={check.cleanliness ? 'success' : 'error'}
-                />
+              <View style={styles.checkBody}>
+                {check.check_type === 'driver' && (
+                  <>
+                    <View style={styles.checkItem}>
+                      <Text style={styles.checkLabel}>مستوى الوقود:</Text>
+                      <View
+                        style={[
+                          styles.statusBadge,
+                          { backgroundColor: getStatusColor(check.fuel_level) },
+                        ]}
+                      >
+                        <Text style={styles.statusText}>
+                          {getStatusLabel(check.fuel_level)}
+                        </Text>
+                      </View>
+                    </View>
+                    <View style={styles.checkItem}>
+                      <Text style={styles.checkLabel}>الحالة الخارجية:</Text>
+                      <View
+                        style={[
+                          styles.statusBadge,
+                          { backgroundColor: getStatusColor(check.exterior_condition) },
+                        ]}
+                      >
+                        <Text style={styles.statusText}>
+                          {getStatusLabel(check.exterior_condition)}
+                        </Text>
+                      </View>
+                    </View>
+                    <View style={styles.checkItem}>
+                      <Text style={styles.checkLabel}>حالة الإطارات:</Text>
+                      <View
+                        style={[
+                          styles.statusBadge,
+                          { backgroundColor: getStatusColor(check.tire_condition) },
+                        ]}
+                      >
+                        <Text style={styles.statusText}>
+                          {getStatusLabel(check.tire_condition)}
+                        </Text>
+                      </View>
+                    </View>
+                    <View style={styles.checkItem}>
+                      <Text style={styles.checkLabel}>حالة الكابينة:</Text>
+                      <View
+                        style={[
+                          styles.statusBadge,
+                          { backgroundColor: getStatusColor(check.cabin_condition) },
+                        ]}
+                      >
+                        <Text style={styles.statusText}>
+                          {getStatusLabel(check.cabin_condition)}
+                        </Text>
+                      </View>
+                    </View>
+                    <View style={styles.checkItem}>
+                      <Text style={styles.checkLabel}>النظافة:</Text>
+                      <View
+                        style={[
+                          styles.statusBadge,
+                          { backgroundColor: getStatusColor(check.cleanliness) },
+                        ]}
+                      >
+                        <Text style={styles.statusText}>
+                          {getStatusLabel(check.cleanliness)}
+                        </Text>
+                      </View>
+                    </View>
+                  </>
+                )}
+
+                {check.check_type === 'nursing' && (
+                  <>
+                    <View style={styles.checkItem}>
+                      <Text style={styles.checkLabel}>نظافة الكابينة:</Text>
+                      <View
+                        style={[
+                          styles.statusBadge,
+                          { backgroundColor: getStatusColor(check.cabin_cleanliness) },
+                        ]}
+                      >
+                        <Text style={styles.statusText}>
+                          {getStatusLabel(check.cabin_cleanliness)}
+                        </Text>
+                      </View>
+                    </View>
+                    <View style={styles.checkItem}>
+                      <Text style={styles.checkLabel}>الأجهزة الطبية:</Text>
+                      <View
+                        style={[
+                          styles.statusBadge,
+                          { backgroundColor: getStatusColor(check.medical_equipment) },
+                        ]}
+                      >
+                        <Text style={styles.statusText}>
+                          {getStatusLabel(check.medical_equipment)}
+                        </Text>
+                      </View>
+                    </View>
+                    <View style={styles.checkItem}>
+                      <Text style={styles.checkLabel}>نسبة الأوكسجين:</Text>
+                      <View
+                        style={[
+                          styles.statusBadge,
+                          { backgroundColor: getStatusColor(check.oxygen_level) },
+                        ]}
+                      >
+                        <Text style={styles.statusText}>
+                          {getStatusLabel(check.oxygen_level)}
+                        </Text>
+                      </View>
+                    </View>
+                  </>
+                )}
+
+                {check.notes && (
+                  <View style={styles.notesContainer}>
+                    <Text style={styles.notesLabel}>ملاحظات:</Text>
+                    <Text style={styles.notesText}>{check.notes}</Text>
+                  </View>
+                )}
               </View>
 
-              {check.notes && (
-                <Text style={styles.checkNotes}>ملاحظات: {check.notes}</Text>
-              )}
+              <View style={styles.checkFooter}>
+                <Text style={styles.checkerName}>تم بواسطة: {check.checker_name}</Text>
+              </View>
             </View>
           ))
-        ) : (
-          <View style={styles.emptyState}>
-            <Ionicons name="clipboard-outline" size={64} color="#ccc" />
-            <Text style={styles.emptyText}>لم يتم إجراء التشييك اليومي بعد</Text>
-            <TouchableOpacity
-              style={styles.startCheckButton}
-              onPress={() => setModalVisible(true)}
-            >
-              <Text style={styles.startCheckText}>بدء التشييك اليومي</Text>
-            </TouchableOpacity>
-          </View>
         )}
       </ScrollView>
 
-      {checks.length === 0 && (
+      {(isDriver || isNursing) && (
         <TouchableOpacity
           style={styles.fab}
           onPress={() => setModalVisible(true)}
@@ -197,229 +354,265 @@ export default function DailyCheckScreen() {
         </TouchableOpacity>
       )}
 
-      <Modal
-        visible={modalVisible}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setModalVisible(false)}
-      >
-        <KeyboardAvoidingView
-          style={styles.modalOverlay}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      {/* Driver Check Modal */}
+      {isDriver && (
+        <Modal
+          visible={modalVisible}
+          animationType="slide"
+          transparent={true}
+          onRequestClose={() => setModalVisible(false)}
         >
-          <View style={styles.modalContent}>
-            <KeyboardAwareScrollView>
-              <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>التشييك اليومي للإسعاف</Text>
-                <TouchableOpacity onPress={() => setModalVisible(false)}>
-                  <Ionicons name="close" size={28} color="#666" />
-                </TouchableOpacity>
-              </View>
+          <KeyboardAvoidingView
+            style={styles.modalOverlay}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          >
+            <View style={styles.modalContent}>
+              <KeyboardAwareScrollView>
+                <View style={styles.modalHeader}>
+                  <Text style={styles.modalTitle}>تشييك يومي للسائق</Text>
+                  <TouchableOpacity onPress={() => setModalVisible(false)}>
+                    <Ionicons name="close" size={28} color="#666" />
+                  </TouchableOpacity>
+                </View>
 
-              <View style={styles.pickerContainer}>
-                <Picker
-                  selectedValue={formData.ambulance_id}
-                  onValueChange={(itemValue) =>
-                    setFormData({ ...formData, ambulance_id: itemValue })
-                  }
-                  style={styles.picker}
-                >
-                  <Picker.Item label="اختر إسعاف" value="" />
-                  {ambulances
-                    .filter((a) => a.status === 'active')
-                    .map((ambulance) => (
+                <Text style={styles.formLabel}>اختر الإسعاف *</Text>
+                <View style={styles.pickerContainer}>
+                  <Picker
+                    selectedValue={driverFormData.ambulance_id}
+                    onValueChange={(itemValue) =>
+                      setDriverFormData({ ...driverFormData, ambulance_id: itemValue })
+                    }
+                    style={styles.picker}
+                  >
+                    <Picker.Item label="اختر الإسعاف" value="" />
+                    {ambulances.map((ambulance) => (
                       <Picker.Item
                         key={ambulance.id}
-                        label={`${ambulance.vehicle_number} - ${ambulance.model}`}
+                        label={ambulance.vehicle_number}
                         value={ambulance.id}
                       />
                     ))}
-                </Picker>
-              </View>
+                  </Picker>
+                </View>
 
-              <Text style={styles.formLabel}>مستوى الوقود</Text>
-              <View style={styles.radioGroup}>
-                <TouchableOpacity
-                  style={[
-                    styles.radioButton,
-                    formData.fuel_level === 'full' && styles.radioButtonActive,
-                  ]}
-                  onPress={() => setFormData({ ...formData, fuel_level: 'full' })}
-                >
-                  <Text
-                    style={[
-                      styles.radioText,
-                      formData.fuel_level === 'full' && styles.radioTextActive,
-                    ]}
+                <Text style={styles.formLabel}>مستوى الوقود *</Text>
+                <View style={styles.pickerContainer}>
+                  <Picker
+                    selectedValue={driverFormData.fuel_level}
+                    onValueChange={(itemValue) =>
+                      setDriverFormData({ ...driverFormData, fuel_level: itemValue })
+                    }
+                    style={styles.picker}
                   >
-                    ممتلئ
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.radioButton,
-                    formData.fuel_level === 'half' && styles.radioButtonActive,
-                  ]}
-                  onPress={() => setFormData({ ...formData, fuel_level: 'half' })}
-                >
-                  <Text
-                    style={[
-                      styles.radioText,
-                      formData.fuel_level === 'half' && styles.radioTextActive,
-                    ]}
+                    <Picker.Item label="ممتلئ" value="full" />
+                    <Picker.Item label="نصف" value="half" />
+                    <Picker.Item label="ربع" value="quarter" />
+                    <Picker.Item label="منخفض" value="low" />
+                  </Picker>
+                </View>
+
+                <Text style={styles.formLabel}>حالة الإسعاف الخارجية *</Text>
+                <View style={styles.pickerContainer}>
+                  <Picker
+                    selectedValue={driverFormData.exterior_condition}
+                    onValueChange={(itemValue) =>
+                      setDriverFormData({ ...driverFormData, exterior_condition: itemValue })
+                    }
+                    style={styles.picker}
                   >
-                    نصف ممتلئ
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.radioButton,
-                    formData.fuel_level === 'low' && styles.radioButtonActive,
-                  ]}
-                  onPress={() => setFormData({ ...formData, fuel_level: 'low' })}
-                >
-                  <Text
-                    style={[
-                      styles.radioText,
-                      formData.fuel_level === 'low' && styles.radioTextActive,
-                    ]}
+                    <Picker.Item label="ممتاز" value="excellent" />
+                    <Picker.Item label="جيد" value="good" />
+                    <Picker.Item label="يحتاج عناية" value="needs_attention" />
+                  </Picker>
+                </View>
+
+                <Text style={styles.formLabel}>حالة الإطارات *</Text>
+                <View style={styles.pickerContainer}>
+                  <Picker
+                    selectedValue={driverFormData.tire_condition}
+                    onValueChange={(itemValue) =>
+                      setDriverFormData({ ...driverFormData, tire_condition: itemValue })
+                    }
+                    style={styles.picker}
                   >
-                    منخفض
-                  </Text>
+                    <Picker.Item label="ممتاز" value="excellent" />
+                    <Picker.Item label="جيد" value="good" />
+                    <Picker.Item label="يحتاج استبدال" value="needs_replacement" />
+                  </Picker>
+                </View>
+
+                <Text style={styles.formLabel}>حالة الكابينة *</Text>
+                <View style={styles.pickerContainer}>
+                  <Picker
+                    selectedValue={driverFormData.cabin_condition}
+                    onValueChange={(itemValue) =>
+                      setDriverFormData({ ...driverFormData, cabin_condition: itemValue })
+                    }
+                    style={styles.picker}
+                  >
+                    <Picker.Item label="ممتاز" value="excellent" />
+                    <Picker.Item label="جيد" value="good" />
+                    <Picker.Item label="يحتاج تنظيف" value="needs_cleaning" />
+                  </Picker>
+                </View>
+
+                <Text style={styles.formLabel}>النظافة *</Text>
+                <View style={styles.pickerContainer}>
+                  <Picker
+                    selectedValue={driverFormData.cleanliness}
+                    onValueChange={(itemValue) =>
+                      setDriverFormData({ ...driverFormData, cleanliness: itemValue })
+                    }
+                    style={styles.picker}
+                  >
+                    <Picker.Item label="ممتاز" value="excellent" />
+                    <Picker.Item label="جيد" value="good" />
+                    <Picker.Item label="يحتاج تنظيف" value="needs_cleaning" />
+                  </Picker>
+                </View>
+
+                <TextInput
+                  style={[styles.input, styles.textArea]}
+                  placeholder="ملاحظات (اختياري)"
+                  value={driverFormData.notes}
+                  onChangeText={(text) =>
+                    setDriverFormData({ ...driverFormData, notes: text })
+                  }
+                  multiline
+                  numberOfLines={3}
+                />
+
+                <TouchableOpacity
+                  style={[styles.submitButton, submitting && styles.submitButtonDisabled]}
+                  onPress={handleSubmitDriver}
+                  disabled={submitting}
+                >
+                  {submitting ? (
+                    <ActivityIndicator color="#fff" />
+                  ) : (
+                    <Text style={styles.submitButtonText}>إجراء التشييك</Text>
+                  )}
                 </TouchableOpacity>
-              </View>
+              </KeyboardAwareScrollView>
+            </View>
+          </KeyboardAvoidingView>
+        </Modal>
+      )}
 
-              <FormToggle
-                label="حالة الزيت"
-                value={formData.oil_status}
-                onToggle={(val) => setFormData({ ...formData, oil_status: val })}
-              />
-              <FormToggle
-                label="حالة الإطارات"
-                value={formData.tire_condition}
-                onToggle={(val) => setFormData({ ...formData, tire_condition: val })}
-              />
-              <FormToggle
-                label="المعدات الطبية"
-                value={formData.equipment_complete}
-                onToggle={(val) => setFormData({ ...formData, equipment_complete: val })}
-              />
-              <FormToggle
-                label="النظافة"
-                value={formData.cleanliness}
-                onToggle={(val) => setFormData({ ...formData, cleanliness: val })}
-              />
-
-              <TextInput
-                style={[styles.input, styles.textArea]}
-                placeholder="ملاحظات (اختياري)"
-                value={formData.notes}
-                onChangeText={(text) => setFormData({ ...formData, notes: text })}
-                multiline
-                numberOfLines={3}
-              />
-
-              <TouchableOpacity
-                style={[
-                  styles.submitButton,
-                  submitting && styles.submitButtonDisabled,
-                ]}
-                onPress={handleSubmit}
-                disabled={submitting}
-              >
-                {submitting ? (
-                  <ActivityIndicator color="#fff" />
-                ) : (
-                  <Text style={styles.submitButtonText}>حفظ التشييك</Text>
-                )}
-              </TouchableOpacity>
-            </KeyboardAwareScrollView>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
-    </View>
-  );
-}
-
-function CheckItem({
-  icon,
-  label,
-  value,
-  status,
-}: {
-  icon: any;
-  label: string;
-  value: string;
-  status: 'success' | 'error' | 'info';
-}) {
-  const getColor = () => {
-    switch (status) {
-      case 'success':
-        return '#4caf50';
-      case 'error':
-        return '#f44336';
-      case 'info':
-        return '#0066cc';
-    }
-  };
-
-  return (
-    <View style={styles.checkItem}>
-      <View style={styles.checkItemLeft}>
-        <Ionicons name={icon} size={20} color={getColor()} />
-        <Text style={styles.checkItemLabel}>{label}</Text>
-      </View>
-      <Text style={[styles.checkItemValue, { color: getColor() }]}>{value}</Text>
-    </View>
-  );
-}
-
-function FormToggle({
-  label,
-  value,
-  onToggle,
-}: {
-  label: string;
-  value: boolean;
-  onToggle: (value: boolean) => void;
-}) {
-  return (
-    <View style={styles.toggleRow}>
-      <Text style={styles.toggleLabel}>{label}</Text>
-      <View style={styles.toggleButtons}>
-        <TouchableOpacity
-          style={[
-            styles.toggleButton,
-            value && styles.toggleButtonActiveGreen,
-          ]}
-          onPress={() => onToggle(true)}
+      {/* Nursing Check Modal */}
+      {isNursing && (
+        <Modal
+          visible={modalVisible}
+          animationType="slide"
+          transparent={true}
+          onRequestClose={() => setModalVisible(false)}
         >
-          <Text
-            style={[
-              styles.toggleButtonText,
-              value && styles.toggleButtonTextActive,
-            ]}
+          <KeyboardAvoidingView
+            style={styles.modalOverlay}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           >
-            جيد
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            styles.toggleButton,
-            !value && styles.toggleButtonActiveRed,
-          ]}
-          onPress={() => onToggle(false)}
-        >
-          <Text
-            style={[
-              styles.toggleButtonText,
-              !value && styles.toggleButtonTextActive,
-            ]}
-          >
-            غير جيد
-          </Text>
-        </TouchableOpacity>
-      </View>
+            <View style={styles.modalContent}>
+              <KeyboardAwareScrollView>
+                <View style={styles.modalHeader}>
+                  <Text style={styles.modalTitle}>تشييك طبي يومي</Text>
+                  <TouchableOpacity onPress={() => setModalVisible(false)}>
+                    <Ionicons name="close" size={28} color="#666" />
+                  </TouchableOpacity>
+                </View>
+
+                <Text style={styles.formLabel}>اختر الإسعاف *</Text>
+                <View style={styles.pickerContainer}>
+                  <Picker
+                    selectedValue={nursingFormData.ambulance_id}
+                    onValueChange={(itemValue) =>
+                      setNursingFormData({ ...nursingFormData, ambulance_id: itemValue })
+                    }
+                    style={styles.picker}
+                  >
+                    <Picker.Item label="اختر الإسعاف" value="" />
+                    {ambulances.map((ambulance) => (
+                      <Picker.Item
+                        key={ambulance.id}
+                        label={ambulance.vehicle_number}
+                        value={ambulance.id}
+                      />
+                    ))}
+                  </Picker>
+                </View>
+
+                <Text style={styles.formLabel}>نظافة الكابينة *</Text>
+                <View style={styles.pickerContainer}>
+                  <Picker
+                    selectedValue={nursingFormData.cabin_cleanliness}
+                    onValueChange={(itemValue) =>
+                      setNursingFormData({ ...nursingFormData, cabin_cleanliness: itemValue })
+                    }
+                    style={styles.picker}
+                  >
+                    <Picker.Item label="ممتاز" value="excellent" />
+                    <Picker.Item label="جيد" value="good" />
+                    <Picker.Item label="يحتاج تنظيف" value="needs_cleaning" />
+                  </Picker>
+                </View>
+
+                <Text style={styles.formLabel}>الأجهزة الطبية *</Text>
+                <View style={styles.pickerContainer}>
+                  <Picker
+                    selectedValue={nursingFormData.medical_equipment}
+                    onValueChange={(itemValue) =>
+                      setNursingFormData({ ...nursingFormData, medical_equipment: itemValue })
+                    }
+                    style={styles.picker}
+                  >
+                    <Picker.Item label="مكتمل" value="complete" />
+                    <Picker.Item label="غير مكتمل" value="incomplete" />
+                    <Picker.Item label="يحتاج صيانة" value="needs_maintenance" />
+                  </Picker>
+                </View>
+
+                <Text style={styles.formLabel}>نسبة الأوكسجين *</Text>
+                <View style={styles.pickerContainer}>
+                  <Picker
+                    selectedValue={nursingFormData.oxygen_level}
+                    onValueChange={(itemValue) =>
+                      setNursingFormData({ ...nursingFormData, oxygen_level: itemValue })
+                    }
+                    style={styles.picker}
+                  >
+                    <Picker.Item label="ممتلئ" value="full" />
+                    <Picker.Item label="نصف" value="half" />
+                    <Picker.Item label="منخفض" value="low" />
+                    <Picker.Item label="فارغ" value="empty" />
+                  </Picker>
+                </View>
+
+                <TextInput
+                  style={[styles.input, styles.textArea]}
+                  placeholder="ملاحظات (اختياري)"
+                  value={nursingFormData.notes}
+                  onChangeText={(text) =>
+                    setNursingFormData({ ...nursingFormData, notes: text })
+                  }
+                  multiline
+                  numberOfLines={3}
+                />
+
+                <TouchableOpacity
+                  style={[styles.submitButton, submitting && styles.submitButtonDisabled]}
+                  onPress={handleSubmitNursing}
+                  disabled={submitting}
+                >
+                  {submitting ? (
+                    <ActivityIndicator color="#fff" />
+                  ) : (
+                    <Text style={styles.submitButtonText}>إجراء التشييك</Text>
+                  )}
+                </TouchableOpacity>
+              </KeyboardAwareScrollView>
+            </View>
+          </KeyboardAvoidingView>
+        </Modal>
+      )}
     </View>
   );
 }
@@ -438,18 +631,11 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 16,
   },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#1a1a1a',
-    marginBottom: 16,
-    textAlign: 'right',
-  },
   checkCard: {
     backgroundColor: '#fff',
-    padding: 16,
     borderRadius: 12,
-    marginBottom: 12,
+    padding: 16,
+    marginBottom: 16,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -458,79 +644,100 @@ const styles = StyleSheet.create({
   },
   checkHeader: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 16,
-    paddingBottom: 16,
+    paddingBottom: 12,
     borderBottomWidth: 1,
     borderBottomColor: '#f0f0f0',
   },
-  checkInfo: {
-    marginLeft: 12,
+  checkHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
     flex: 1,
   },
-  checkTime: {
-    fontSize: 16,
+  checkInfo: {
+    marginLeft: 12,
+  },
+  ambulanceNumber: {
+    fontSize: 18,
     fontWeight: 'bold',
     color: '#1a1a1a',
     textAlign: 'right',
   },
-  ambulanceLabel: {
+  checkType: {
     fontSize: 14,
     color: '#666',
     marginTop: 4,
     textAlign: 'right',
   },
-  checkItems: {
-    marginBottom: 12,
+  checkTime: {
+    fontSize: 14,
+    color: '#666',
+  },
+  checkBody: {
+    gap: 12,
   },
   checkItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 8,
   },
-  checkItemLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  checkItemLabel: {
-    fontSize: 15,
-    color: '#1a1a1a',
-    marginLeft: 8,
-  },
-  checkItemValue: {
-    fontSize: 15,
-    fontWeight: '500',
-  },
-  checkNotes: {
+  checkLabel: {
     fontSize: 14,
     color: '#666',
-    fontStyle: 'italic',
-    marginTop: 8,
+  },
+  statusBadge: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 6,
+  },
+  statusText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+  notesContainer: {
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#f0f0f0',
+  },
+  notesLabel: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#1a1a1a',
+    marginBottom: 8,
+    textAlign: 'right',
+  },
+  notesText: {
+    fontSize: 14,
+    color: '#666',
+    lineHeight: 22,
+    textAlign: 'right',
+  },
+  checkFooter: {
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#f0f0f0',
+  },
+  checkerName: {
+    fontSize: 13,
+    color: '#999',
     textAlign: 'right',
   },
   emptyState: {
-    alignItems: 'center',
+    flex: 1,
     justifyContent: 'center',
-    paddingVertical: 48,
+    alignItems: 'center',
+    paddingVertical: 60,
   },
   emptyText: {
     fontSize: 16,
     color: '#999',
     marginTop: 16,
-    marginBottom: 24,
     textAlign: 'center',
-  },
-  startCheckButton: {
-    backgroundColor: '#0066cc',
-    paddingHorizontal: 32,
-    paddingVertical: 14,
-    borderRadius: 8,
-  },
-  startCheckText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
   },
   fab: {
     position: 'absolute',
@@ -542,10 +749,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#0066cc',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#0066cc',
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
-    shadowRadius: 8,
+    shadowRadius: 6,
     elevation: 8,
   },
   modalOverlay: {
@@ -558,7 +765,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 24,
-    maxHeight: '90%',
+    maxHeight: '85%',
   },
   modalHeader: {
     flexDirection: 'row',
@@ -570,6 +777,13 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: 'bold',
     color: '#1a1a1a',
+  },
+  formLabel: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#1a1a1a',
+    marginBottom: 12,
+    textAlign: 'right',
   },
   pickerContainer: {
     backgroundColor: '#fff',
@@ -583,71 +797,6 @@ const styles = StyleSheet.create({
     height: 50,
     backgroundColor: '#fff',
   },
-  formLabel: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#1a1a1a',
-    marginBottom: 12,
-    textAlign: 'right',
-  },
-  radioGroup: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 20,
-  },
-  radioButton: {
-    flex: 1,
-    backgroundColor: '#f5f5f5',
-    padding: 12,
-    borderRadius: 8,
-    marginHorizontal: 4,
-    alignItems: 'center',
-  },
-  radioButtonActive: {
-    backgroundColor: '#0066cc',
-  },
-  radioText: {
-    fontSize: 14,
-    color: '#666',
-  },
-  radioTextActive: {
-    color: '#fff',
-    fontWeight: 'bold',
-  },
-  toggleRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  toggleLabel: {
-    fontSize: 16,
-    color: '#1a1a1a',
-  },
-  toggleButtons: {
-    flexDirection: 'row',
-  },
-  toggleButton: {
-    backgroundColor: '#f5f5f5',
-    paddingHorizontal: 20,
-    paddingVertical: 8,
-    borderRadius: 8,
-    marginLeft: 8,
-  },
-  toggleButtonActiveGreen: {
-    backgroundColor: '#4caf50',
-  },
-  toggleButtonActiveRed: {
-    backgroundColor: '#f44336',
-  },
-  toggleButtonText: {
-    fontSize: 14,
-    color: '#666',
-  },
-  toggleButtonTextActive: {
-    color: '#fff',
-    fontWeight: 'bold',
-  },
   input: {
     backgroundColor: '#f5f5f5',
     borderRadius: 12,
@@ -657,7 +806,7 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   textArea: {
-    height: 80,
+    height: 100,
     textAlignVertical: 'top',
   },
   submitButton: {
@@ -665,7 +814,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
-    marginTop: 8,
   },
   submitButtonDisabled: {
     opacity: 0.6,
