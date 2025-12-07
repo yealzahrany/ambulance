@@ -264,33 +264,59 @@ export default function AmbulancesScreen() {
           <View style={styles.modalContent}>
             <KeyboardAwareScrollView>
               <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>إضافة إسعاف جديد</Text>
-                <TouchableOpacity onPress={() => setModalVisible(false)}>
+                <Text style={styles.modalTitle}>
+                  {editingAmbulance ? 'تعديل الإسعاف' : 'إضافة إسعاف جديد'}
+                </Text>
+                <TouchableOpacity onPress={() => {
+                  setModalVisible(false);
+                  setEditingAmbulance(null);
+                  setFormData({
+                    vehicle_number: '',
+                    model: '',
+                    year: new Date().getFullYear().toString(),
+                    status: 'active',
+                  });
+                }}>
                   <Ionicons name="close" size={28} color="#666" />
                 </TouchableOpacity>
               </View>
 
               <TextInput
                 style={styles.input}
-                placeholder="رقم المركبة"
+                placeholder="رقم المركبة *"
                 value={formData.vehicle_number}
                 onChangeText={(text) => setFormData({ ...formData, vehicle_number: text })}
               />
 
               <TextInput
                 style={styles.input}
-                placeholder="الموديل"
+                placeholder="الموديل *"
                 value={formData.model}
                 onChangeText={(text) => setFormData({ ...formData, model: text })}
               />
 
               <TextInput
                 style={styles.input}
-                placeholder="السنة"
+                placeholder="السنة *"
                 value={formData.year}
                 onChangeText={(text) => setFormData({ ...formData, year: text })}
                 keyboardType="number-pad"
               />
+
+              <Text style={styles.formLabel}>الحالة</Text>
+              <View style={styles.pickerContainer}>
+                <Picker
+                  selectedValue={formData.status}
+                  onValueChange={(itemValue) =>
+                    setFormData({ ...formData, status: itemValue })
+                  }
+                  style={styles.picker}
+                >
+                  <Picker.Item label="نشط" value="active" />
+                  <Picker.Item label="تحت الصيانة" value="maintenance" />
+                  <Picker.Item label="غير نشط" value="inactive" />
+                </Picker>
+              </View>
 
               <TouchableOpacity
                 style={[styles.submitButton, submitting && styles.submitButtonDisabled]}
