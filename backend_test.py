@@ -343,8 +343,11 @@ class APITester:
         if response and response.status_code == 403:
             print("✅ Ambulance update by non-admin correctly denied")
             return True
+        elif response:
+            print(f"❌ Ambulance update by non-admin should have failed with 403, got: {response.status_code}")
+            print(f"   Response: {response.text}")
         else:
-            print(f"❌ Ambulance update by non-admin should have failed with 403: {response.status_code if response else 'No response'}")
+            print("❌ No response received for ambulance update by non-admin")
         
         return False
     
