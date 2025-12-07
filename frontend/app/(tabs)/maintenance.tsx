@@ -133,6 +133,7 @@ export default function MaintenanceScreen() {
               Alert.alert('نجاح', 'تم إغلاق البلاغ وإعادة الإسعاف للخدمة');
               loadData();
             } catch (error) {
+              console.error('Error closing maintenance:', error);
               Alert.alert('خطأ', 'فشل إغلاق بلاغ الصيانة');
             }
           },
