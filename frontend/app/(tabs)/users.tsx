@@ -239,15 +239,28 @@ export default function UsersScreen() {
           <View style={styles.modalContent}>
             <KeyboardAwareScrollView>
               <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>إضافة موظف جديد</Text>
-                <TouchableOpacity onPress={() => setModalVisible(false)}>
+                <Text style={styles.modalTitle}>
+                  {editingUser ? 'تعديل الموظف' : 'إضافة موظف جديد'}
+                </Text>
+                <TouchableOpacity onPress={() => {
+                  setModalVisible(false);
+                  setEditingUser(null);
+                  setFormData({
+                    email: '',
+                    employee_number: '',
+                    password: '',
+                    name: '',
+                    phone: '',
+                    role: 'driver',
+                  });
+                }}>
                   <Ionicons name="close" size={28} color="#666" />
                 </TouchableOpacity>
               </View>
 
               <TextInput
                 style={styles.input}
-                placeholder="البريد الإلكتروني"
+                placeholder="البريد الإلكتروني *"
                 value={formData.email}
                 onChangeText={(text) => setFormData({ ...formData, email: text })}
                 autoCapitalize="none"
@@ -256,14 +269,14 @@ export default function UsersScreen() {
 
               <TextInput
                 style={styles.input}
-                placeholder="رقم الموظف"
+                placeholder="رقم الموظف *"
                 value={formData.employee_number}
                 onChangeText={(text) => setFormData({ ...formData, employee_number: text })}
               />
 
               <TextInput
                 style={styles.input}
-                placeholder="كلمة المرور"
+                placeholder={editingUser ? 'كلمة المرور (اختياري للتحديث)' : 'كلمة المرور *'}
                 value={formData.password}
                 onChangeText={(text) => setFormData({ ...formData, password: text })}
                 secureTextEntry
