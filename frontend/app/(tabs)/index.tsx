@@ -75,7 +75,7 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      {user?.role === 'admin' && (
+      {(user?.role === 'admin' || user?.role === 'viewer') && (
         <View style={styles.statsContainer}>
           {loading ? (
             <ActivityIndicator size="large" color="#0066cc" />
