@@ -64,10 +64,13 @@ export default function LoginScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.header}>
-          <View style={styles.iconContainer}>
-            <Ionicons name="medical" size={60} color="#fff" />
-          </View>
-          <Text style={styles.title}>نظام إدارة الإسعاف</Text>
+          <Image
+            source={{ uri: 'https://customer-assets.emergentagent.com/job_bf1a43f9-e18f-44f5-8550-64f4a0b700e4/artifacts/rv1ha4ds_%D8%B4%D8%B9%D8%A7%D8%B1%20%D8%A7%D9%84%D8%AA%D8%AC%D9%85%D8%B9.jpg' }}
+            style={styles.logo}
+            resizeMode="contain"
+          />
+          <Text style={styles.title}>إدارة النقل الطبي</Text>
+          <Text style={styles.hospitalName}>مستشفى قلوه العام</Text>
           <Text style={styles.subtitle}>تسجيل الدخول</Text>
         </View>
 
