@@ -147,9 +147,10 @@ const styles = StyleSheet.create({
     marginBottom: 48,
   },
   logo: {
-    width: 120,
-    height: 120,
+    width: 150,
+    height: 150,
     marginBottom: 20,
+    alignSelf: 'flex-end',
   },
   title: {
     fontSize: 24,
