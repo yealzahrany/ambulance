@@ -40,15 +40,17 @@ export default function TripsScreen() {
     try {
       setLoading(true);
       const [tripsRes, ambulancesRes] = await Promise.all([
-        api.get('/trips/my-trips'),
+        api.get(user?.role === 'admin' || user?.role === 'viewer' ? '/trips/all' : '/trips/my-trips'),
         api.get('/ambulances'),
       ]);
       setTrips(tripsRes.data);
       setAmbulances(ambulancesRes.data);
       
-      // Find active trip
-      const active = tripsRes.data.find((t: any) => t.status === 'in_progress');
-      setActiveTrip(active || null);
+      // Find active trip (only for drivers)
+      if (user?.role === 'driver') {
+        const active = tripsRes.data.find((t: any) => t.status === 'in_progress');
+        setActiveTrip(active || null);
+      }
     } catch (error) {
       console.error('Error loading trips:', error);
       Alert.alert('خطأ', 'فشل تحميل البيانات');
