@@ -62,12 +62,25 @@ export default function AmbulancesScreen() {
 
     try {
       setSubmitting(true);
-      await api.post('/ambulances', {
-        ...formData,
-        year: parseInt(formData.year),
-      });
-      Alert.alert('نجاح', 'تم إضافة الإسعاف بنجاح');
+      
+      if (editingAmbulance) {
+        // Update existing ambulance
+        await api.put(`/ambulances/${editingAmbulance.id}`, {
+          ...formData,
+          year: parseInt(formData.year),
+        });
+        Alert.alert('نجاح', 'تم تحديث الإسعاف بنجاح');
+      } else {
+        // Create new ambulance
+        await api.post('/ambulances', {
+          ...formData,
+          year: parseInt(formData.year),
+        });
+        Alert.alert('نجاح', 'تم إضافة الإسعاف بنجاح');
+      }
+      
       setModalVisible(false);
+      setEditingAmbulance(null);
       setFormData({
         vehicle_number: '',
         model: '',
@@ -76,10 +89,44 @@ export default function AmbulancesScreen() {
       });
       loadData();
     } catch (error: any) {
-      Alert.alert('خطأ', error.response?.data?.detail || 'فشل إضافة الإسعاف');
+      Alert.alert('خطأ', error.response?.data?.detail || 'فشل حفظ الإسعاف');
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleEdit = (ambulance: any) => {
+    setEditingAmbulance(ambulance);
+    setFormData({
+      vehicle_number: ambulance.vehicle_number,
+      model: ambulance.model,
+      year: ambulance.year.toString(),
+      status: ambulance.status,
+    });
+    setModalVisible(true);
+  };
+
+  const handleDelete = (ambulanceId: string, vehicleNumber: string) => {
+    Alert.alert(
+      'حذف الإسعاف',
+      `هل أنت متأكد من حذف الإسعاف ${vehicleNumber}؟`,
+      [
+        { text: 'إلغاء', style: 'cancel' },
+        {
+          text: 'حذف',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await api.delete(`/ambulances/${ambulanceId}`);
+              Alert.alert('نجاح', 'تم حذف الإسعاف بنجاح');
+              loadData();
+            } catch (error) {
+              Alert.alert('خطأ', 'فشل حذف الإسعاف');
+            }
+          },
+        },
+      ]
+    );
   };
 
   const handleAssignDriver = async () => {
