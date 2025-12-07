@@ -64,6 +64,33 @@ export default function TabsLayout() {
           }}
         />
         <Tabs.Screen
+          name="trips"
+          options={{
+            title: 'الرحلات',
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="navigate" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="cases"
+          options={{
+            title: 'الحالات',
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="document-text" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="maintenance"
+          options={{
+            title: 'الصيانة',
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="build" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
           name="profile"
           options={{
             title: 'الملف',
