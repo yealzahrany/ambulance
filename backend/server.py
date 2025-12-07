@@ -536,6 +536,19 @@ async def create_daily_check(
 ):
     today = datetime.utcnow().strftime("%Y-%m-%d")
     
+    # التحقق من عدم وجود تشييك سابق لنفس الإسعاف في نفس اليوم من نفس النوع
+    existing_check = await db.daily_checks.find_one({
+        "ambulance_id": check.ambulance_id,
+        "date": today,
+        "check_type": check.check_type
+    })
+    
+    if existing_check:
+        raise HTTPException(
+            status_code=400, 
+            detail=f"تم إجراء التشييك اليومي {'للسائق' if check.check_type == 'driver' else 'للتمريض'} لهذا الإسعاف اليوم"
+        )
+    
     check_dict = check.dict()
     check_dict["checker_id"] = str(current_user["_id"])
     check_dict["checker_name"] = current_user["name"]
@@ -546,7 +559,7 @@ async def create_daily_check(
     check_dict["created_at"] = datetime.utcnow()
     
     result = await db.daily_checks.insert_one(check_dict)
-    return {"id": str(result.inserted_id), "message": "Daily check completed successfully"}
+    return {"id": str(result.inserted_id), "message": "تم إجراء التشييك اليومي بنجاح"}
 
 @api_router.get("/daily-checks/today")
 async def get_today_checks(
