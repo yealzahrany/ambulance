@@ -48,16 +48,43 @@ export default function UsersScreen() {
   };
 
   const handleCreate = async () => {
-    if (!formData.email || !formData.employee_number || !formData.password || !formData.name) {
+    if (!formData.email || !formData.employee_number || !formData.name) {
       Alert.alert('خطأ', 'الرجاء إدخال جميع الحقول المطلوبة');
+      return;
+    }
+
+    if (!editingUser && !formData.password) {
+      Alert.alert('خطأ', 'الرجاء إدخال كلمة المرور');
       return;
     }
 
     try {
       setSubmitting(true);
-      await api.post('/users/create', formData);
-      Alert.alert('نجاح', 'تم إضافة المستخدم بنجاح');
+      
+      if (editingUser) {
+        // Update existing user
+        const updateData: any = {
+          email: formData.email,
+          employee_number: formData.employee_number,
+          name: formData.name,
+          phone: formData.phone || null,
+        };
+        
+        // Only include password if it's provided
+        if (formData.password) {
+          updateData.password = formData.password;
+        }
+        
+        await api.put(`/users/${editingUser.id}`, updateData);
+        Alert.alert('نجاح', 'تم تحديث المستخدم بنجاح');
+      } else {
+        // Create new user
+        await api.post('/users/create', formData);
+        Alert.alert('نجاح', 'تم إضافة المستخدم بنجاح');
+      }
+      
       setModalVisible(false);
+      setEditingUser(null);
       setFormData({
         email: '',
         employee_number: '',
@@ -68,10 +95,23 @@ export default function UsersScreen() {
       });
       loadUsers();
     } catch (error: any) {
-      Alert.alert('خطأ', error.response?.data?.detail || 'فشل إضافة المستخدم');
+      Alert.alert('خطأ', error.response?.data?.detail || 'فشل حفظ المستخدم');
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleEdit = (user: any) => {
+    setEditingUser(user);
+    setFormData({
+      email: user.email,
+      employee_number: user.employee_number,
+      password: '',
+      name: user.name,
+      phone: user.phone || '',
+      role: user.role,
+    });
+    setModalVisible(true);
   };
 
   const handleDelete = (userId: string, name: string) => {
