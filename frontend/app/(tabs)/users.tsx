@@ -200,12 +200,20 @@ export default function UsersScreen() {
               </View>
             </View>
             {user.role !== 'admin' && (
-              <TouchableOpacity
-                style={styles.deleteButton}
-                onPress={() => handleDelete(user.id, user.name)}
-              >
-                <Ionicons name="trash-outline" size={22} color="#f44336" />
-              </TouchableOpacity>
+              <View style={styles.userActions}>
+                <TouchableOpacity
+                  style={styles.editIconButton}
+                  onPress={() => handleEdit(user)}
+                >
+                  <Ionicons name="create-outline" size={22} color="#0066cc" />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.deleteButton}
+                  onPress={() => handleDelete(user.id, user.name)}
+                >
+                  <Ionicons name="trash-outline" size={22} color="#f44336" />
+                </TouchableOpacity>
+              </View>
             )}
           </View>
         ))}
