@@ -198,7 +198,6 @@ test_plan:
     - "Cases Screen - Edit & Delete functionality"
     - "Users Screen - Edit functionality"
     - "Ambulances Screen - Edit & Delete functionality"
-    - "Cases CRUD API (Create, Read, Update, Delete)"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
