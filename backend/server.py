@@ -721,11 +721,17 @@ async def get_cases(current_user: dict = Depends(get_current_user)):
     return result
 
 @api_router.put("/cases/{case_id}")
-async def update_case(case_id: str, case_update: CaseUpdate, current_user: dict = Depends(require_role(UserRole.ADMIN))):
-    update_data = {k: v for k, v in case_update.dict().items() if v is not None}
+async def update_case(case_id: str, case_data: CaseCreate, current_user: dict = Depends(require_role(UserRole.ADMIN, UserRole.CASE_ENTRY, UserRole.NURSING))):
+    # Get the existing case to check ownership
+    existing_case = await db.cases.find_one({"_id": ObjectId(case_id)})
+    if not existing_case:
+        raise HTTPException(status_code=404, detail="Case not found")
     
-    if not update_data:
-        raise HTTPException(status_code=400, detail="No data to update")
+    # Allow admin or the creator to edit
+    if current_user["role"] != UserRole.ADMIN and existing_case["created_by"] != str(current_user["_id"]):
+        raise HTTPException(status_code=403, detail="Not authorized to edit this case")
+    
+    update_data = case_data.dict()
     
     result = await db.cases.update_one(
         {"_id": ObjectId(case_id)},
@@ -736,6 +742,23 @@ async def update_case(case_id: str, case_update: CaseUpdate, current_user: dict 
         raise HTTPException(status_code=404, detail="Case not found")
     
     return {"message": "Case updated successfully"}
+
+@api_router.delete("/cases/{case_id}")
+async def delete_case(case_id: str, current_user: dict = Depends(require_role(UserRole.ADMIN, UserRole.CASE_ENTRY, UserRole.NURSING))):
+    # Get the existing case to check ownership
+    existing_case = await db.cases.find_one({"_id": ObjectId(case_id)})
+    if not existing_case:
+        raise HTTPException(status_code=404, detail="Case not found")
+    
+    # Allow admin or the creator to delete
+    if current_user["role"] != UserRole.ADMIN and existing_case["created_by"] != str(current_user["_id"]):
+        raise HTTPException(status_code=403, detail="Not authorized to delete this case")
+    
+    result = await db.cases.delete_one({"_id": ObjectId(case_id)})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Case not found")
+    
+    return {"message": "Case deleted successfully"}
 
 @api_router.put("/cases/{case_id}/approve")
 async def approve_case(case_id: str, current_user: dict = Depends(require_role(UserRole.ADMIN, UserRole.CASE_ENTRY, UserRole.NURSING))):
