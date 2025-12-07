@@ -267,6 +267,8 @@ class APITester:
             print("❌ No test user available for testing")
             return False
         
+        test_results = []
+        
         # Test 1: Update user with all fields including password
         print("\n1. Testing user update with all fields including password...")
         update_data = {
@@ -279,10 +281,12 @@ class APITester:
         response = self.make_request("PUT", f"/users/{self.case_entry_user_id}", self.admin_token, update_data)
         if response and response.status_code == 200:
             print("✅ User update with password successful")
+            test_results.append(True)
         else:
             print(f"❌ User update with password failed: {response.status_code if response else 'No response'}")
             if response:
                 print(f"   Response: {response.text}")
+            test_results.append(False)
         
         # Test 2: Update user without password
         print("\n2. Testing user update without password...")
@@ -294,24 +298,28 @@ class APITester:
         response = self.make_request("PUT", f"/users/{self.case_entry_user_id}", self.admin_token, update_data_no_pass)
         if response and response.status_code == 200:
             print("✅ User update without password successful")
+            test_results.append(True)
         else:
             print(f"❌ User update without password failed: {response.status_code if response else 'No response'}")
             if response:
                 print(f"   Response: {response.text}")
+            test_results.append(False)
         
         # Test 3: Update user by non-admin (should fail)
         print("\n3. Testing user update by non-admin...")
         response = self.make_request("PUT", f"/users/{self.case_entry_user_id}", self.driver_token, update_data_no_pass)
         if response and response.status_code == 403:
             print("✅ User update by non-admin correctly denied")
-            return True
+            test_results.append(True)
         elif response:
             print(f"❌ User update by non-admin should have failed with 403, got: {response.status_code}")
             print(f"   Response: {response.text}")
+            test_results.append(False)
         else:
             print("❌ No response received for user update by non-admin")
+            test_results.append(False)
         
-        return False
+        return all(test_results)
     
     def test_ambulances_api(self):
         """Test Ambulances update operations"""
