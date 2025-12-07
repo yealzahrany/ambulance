@@ -301,13 +301,21 @@ export default function MaintenanceScreen() {
               </View>
 
               {report.status === 'pending' && (
-                <TouchableOpacity
-                  style={styles.closeButton}
-                  onPress={() => handleCloseMaintenance(report.id, report.ambulance_number)}
-                >
-                  <Ionicons name="checkmark-done" size={20} color="#fff" />
-                  <Text style={styles.closeButtonText}>إغلاق البلاغ وإعادة للخدمة</Text>
-                </TouchableOpacity>
+                <View style={styles.closeButtonContainer}>
+                  <TouchableOpacity
+                    style={styles.closeButton}
+                    onPress={() => handleCloseMaintenance(report.id, report.ambulance_number)}
+                  >
+                    <Ionicons name="checkmark-done" size={20} color="#fff" />
+                    <Text style={styles.closeButtonText}>إغلاق البلاغ وإعادة للخدمة</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.closeIconButton}
+                    onPress={() => handleCloseMaintenance(report.id, report.ambulance_number)}
+                  >
+                    <Ionicons name="close-circle" size={32} color="#4caf50" />
+                  </TouchableOpacity>
+                </View>
               )}
             </View>
           </View>
