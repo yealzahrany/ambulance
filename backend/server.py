@@ -599,7 +599,6 @@ async def get_today_checks(
         cabin_cleanliness=check.get("cabin_cleanliness"),
         medical_equipment=check.get("medical_equipment"),
         oxygen_level=check.get("oxygen_level"),
-        cleanliness=check.get("cleanliness"),
         notes=check.get("notes"),
         status=check["status"]
     ) for check in checks]
