@@ -23,7 +23,7 @@ export default function HomeScreen() {
   }, []);
 
   const loadData = async () => {
-    if (user?.role === 'admin') {
+    if (user?.role === 'admin' || user?.role === 'viewer') {
       try {
         setLoading(true);
         const response = await api.get('/dashboard/stats');
