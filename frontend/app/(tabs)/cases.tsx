@@ -25,6 +25,7 @@ export default function CasesScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
+  const [editingCase, setEditingCase] = useState<any>(null);
   const [formData, setFormData] = useState({
     referral_number: '',
     patient_name: '',
