@@ -131,24 +131,26 @@ class DailyCheckCreate(BaseModel):
 class DailyCheckResponse(BaseModel):
     id: str
     ambulance_id: str
+    ambulance_number: str
     checker_id: str
     checker_name: str
     checker_role: str
+    check_type: str
     date: str
     time: str
-    # Mechanical
+    
+    # Driver checks
     fuel_level: Optional[str] = None
-    oil_status: Optional[bool] = None
-    tire_condition: Optional[bool] = None
-    electrical_system: Optional[bool] = None
-    mechanical_status: Optional[bool] = None
-    # Medical
-    medical_equipment_complete: Optional[bool] = None
-    oxygen_cylinders: Optional[bool] = None
-    first_aid_kit: Optional[bool] = None
-    defibrillator: Optional[bool] = None
-    # General
-    cleanliness: Optional[bool] = None
+    exterior_condition: Optional[str] = None
+    tire_condition: Optional[str] = None
+    cabin_condition: Optional[str] = None
+    cleanliness: Optional[str] = None
+    
+    # Nursing checks
+    cabin_cleanliness: Optional[str] = None
+    medical_equipment: Optional[str] = None
+    oxygen_level: Optional[str] = None
+    
     notes: Optional[str] = None
     status: str
 
