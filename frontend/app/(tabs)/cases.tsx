@@ -458,6 +458,7 @@ export default function CasesScreen() {
                 }
               />
 
+              <Text style={styles.formLabel}>الجنس *</Text>
               <View style={styles.pickerContainer}>
                 <Picker
                   selectedValue={formData.gender}
