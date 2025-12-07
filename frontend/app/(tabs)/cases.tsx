@@ -343,6 +343,24 @@ export default function CasesScreen() {
                 </View>
               )}
 
+              {(user?.role === 'admin' || caseItem.created_by === user?.id) && (
+                <View style={styles.editDeleteButtons}>
+                  <TouchableOpacity
+                    style={styles.editButton}
+                    onPress={() => handleEdit(caseItem)}
+                  >
+                    <Ionicons name="create-outline" size={20} color="#0066cc" />
+                    <Text style={styles.editButtonText}>تعديل</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.deleteIconButton}
+                    onPress={() => handleDelete(caseItem.id, caseItem.referral_number)}
+                  >
+                    <Ionicons name="trash-outline" size={20} color="#f44336" />
+                  </TouchableOpacity>
+                </View>
+              )}
+
               <View style={styles.caseFooter}>
                 <Text style={styles.createdBy}>
                   أضيفت بواسطة: {caseItem.created_by_name}
