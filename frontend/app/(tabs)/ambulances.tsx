@@ -23,6 +23,7 @@ export default function AmbulancesScreen() {
   const [loading, setLoading] = useState(true);
   const [modalVisible, setModalVisible] = useState(false);
   const [assignModalVisible, setAssignModalVisible] = useState(false);
+  const [editingAmbulance, setEditingAmbulance] = useState<any>(null);
   const [selectedAmbulance, setSelectedAmbulance] = useState<any>(null);
   const [selectedDriverId, setSelectedDriverId] = useState('');
   const [formData, setFormData] = useState({
