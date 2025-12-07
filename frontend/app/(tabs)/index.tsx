@@ -222,6 +222,42 @@ const styles = StyleSheet.create({
   header: {
     padding: 16,
   },
+  logoContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#fff',
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  headerLogo: {
+    width: 60,
+    height: 60,
+    marginLeft: 12,
+  },
+  headerTitles: {
+    flex: 1,
+    alignItems: 'flex-end',
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#1a1a1a',
+    textAlign: 'right',
+  },
+  headerSubtitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#0066cc',
+    marginTop: 4,
+    textAlign: 'right',
+  },
   welcomeCard: {
     flexDirection: 'row',
     alignItems: 'center',
