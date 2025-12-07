@@ -401,8 +401,24 @@ export default function CasesScreen() {
           <View style={styles.modalContent}>
             <KeyboardAwareScrollView>
               <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>إضافة حالة جديدة</Text>
-                <TouchableOpacity onPress={() => setModalVisible(false)}>
+                <Text style={styles.modalTitle}>
+                  {editingCase ? 'تعديل الحالة' : 'إضافة حالة جديدة'}
+                </Text>
+                <TouchableOpacity onPress={() => {
+                  setModalVisible(false);
+                  setEditingCase(null);
+                  setFormData({
+                    referral_number: '',
+                    patient_name: '',
+                    age: '',
+                    gender: 'male',
+                    department: '',
+                    case_description: '',
+                    transfer_from: '',
+                    transfer_to: 'مستشفى المخواه العام',
+                    referral_type: 'emergency',
+                  });
+                }}>
                   <Ionicons name="close" size={28} color="#666" />
                 </TouchableOpacity>
               </View>
