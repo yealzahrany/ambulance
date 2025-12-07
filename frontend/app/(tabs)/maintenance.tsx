@@ -812,19 +812,29 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
   },
+  closeButtonContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 12,
+  },
   closeButton: {
+    flex: 1,
     backgroundColor: '#4caf50',
     borderRadius: 8,
     padding: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 12,
+    marginLeft: 8,
   },
   closeButtonText: {
     color: '#fff',
     fontSize: 14,
     fontWeight: 'bold',
     marginLeft: 8,
+  },
+  closeIconButton: {
+    padding: 4,
   },
 });
