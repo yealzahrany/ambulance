@@ -17,20 +17,24 @@ import { Ionicons } from '@expo/vector-icons';
 import api from '../../utils/api';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { Picker } from '@react-native-picker/picker';
+import { useAuth } from '../../contexts/AuthContext';
 
 export default function CasesScreen() {
+  const { user } = useAuth();
   const [cases, setCases] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [formData, setFormData] = useState({
+    referral_number: '',
     patient_name: '',
     age: '',
     gender: 'male',
+    department: '',
     case_description: '',
     transfer_from: '',
-    transfer_to: '',
-    priority: 'normal',
+    transfer_to: 'مستشفى المخواه العام',
+    referral_type: 'emergency',
   });
   const [submitting, setSubmitting] = useState(false);
 
@@ -59,8 +63,10 @@ export default function CasesScreen() {
 
   const handleSubmit = async () => {
     if (
+      !formData.referral_number ||
       !formData.patient_name ||
       !formData.age ||
+      !formData.department ||
       !formData.case_description ||
       !formData.transfer_from ||
       !formData.transfer_to
@@ -74,17 +80,20 @@ export default function CasesScreen() {
       await api.post('/cases', {
         ...formData,
         age: parseInt(formData.age),
+        priority: formData.referral_type === 'life_saving' ? 'urgent' : 'normal',
       });
       Alert.alert('نجاح', 'تم إضافة الحالة بنجاح');
       setModalVisible(false);
       setFormData({
+        referral_number: '',
         patient_name: '',
         age: '',
         gender: 'male',
+        department: '',
         case_description: '',
         transfer_from: '',
-        transfer_to: '',
-        priority: 'normal',
+        transfer_to: 'مستشفى المخواه العام',
+        referral_type: 'emergency',
       });
       loadCases();
     } catch (error: any) {
@@ -94,10 +103,47 @@ export default function CasesScreen() {
     }
   };
 
+  const handleApprove = async (caseId: string) => {
+    try {
+      await api.put(`/cases/${caseId}/approve`);
+      Alert.alert('نجاح', 'تم قبول الحالة');
+      loadCases();
+    } catch (error) {
+      Alert.alert('خطأ', 'فشل قبول الحالة');
+    }
+  };
+
+  const handleReject = async (caseId: string) => {
+    Alert.alert(
+      'رفض الحالة',
+      'هل أنت متأكد من رفض هذه الحالة؟',
+      [
+        { text: 'إلغاء', style: 'cancel' },
+        {
+          text: 'رفض',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await api.put(`/cases/${caseId}/reject`);
+              Alert.alert('تم', 'تم رفض الحالة');
+              loadCases();
+            } catch (error) {
+              Alert.alert('خطأ', 'فشل رفض الحالة');
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'pending':
         return '#ff9800';
+      case 'approved':
+        return '#4caf50';
+      case 'rejected':
+        return '#f44336';
       case 'in_progress':
         return '#0066cc';
       case 'completed':
@@ -111,6 +157,10 @@ export default function CasesScreen() {
     switch (status) {
       case 'pending':
         return 'معلق';
+      case 'approved':
+        return 'مقبول';
+      case 'rejected':
+        return 'مرفوض';
       case 'in_progress':
         return 'قيد التنفيذ';
       case 'completed':
@@ -120,12 +170,12 @@ export default function CasesScreen() {
     }
   };
 
-  const getPriorityColor = (priority: string) => {
-    return priority === 'urgent' ? '#f44336' : '#666';
+  const getReferralTypeLabel = (type: string) => {
+    return type === 'life_saving' ? 'إنقاذ حياة' : 'طارئة';
   };
 
-  const getPriorityLabel = (priority: string) => {
-    return priority === 'urgent' ? 'عاجل' : 'عادي';
+  const getReferralTypeColor = (type: string) => {
+    return type === 'life_saving' ? '#f44336' : '#ff9800';
   };
 
   const formatDate = (dateString: string) => {
@@ -138,6 +188,8 @@ export default function CasesScreen() {
       minute: '2-digit',
     });
   };
+
+  const canApproveReject = user?.role === 'admin' || user?.role === 'case_entry' || user?.role === 'nursing';
 
   if (loading) {
     return (
@@ -161,22 +213,23 @@ export default function CasesScreen() {
               <View style={styles.caseHeaderLeft}>
                 <Ionicons name="document-text" size={32} color="#0066cc" />
                 <View style={styles.caseInfo}>
+                  <Text style={styles.referralNumber}>#{caseItem.referral_number}</Text>
                   <Text style={styles.patientName}>{caseItem.patient_name}</Text>
                   <Text style={styles.caseDetails}>
-                    {caseItem.age} سنة -{' '}
-                    {caseItem.gender === 'male' ? 'ذكر' : 'أنثى'}
+                    {caseItem.age} سنة - {caseItem.gender === 'male' ? 'ذكر' : 'أنثى'}
                   </Text>
+                  <Text style={styles.department}>القسم: {caseItem.department}</Text>
                 </View>
               </View>
               <View style={styles.badges}>
                 <View
                   style={[
-                    styles.priorityBadge,
-                    { backgroundColor: getPriorityColor(caseItem.priority) },
+                    styles.typeBadge,
+                    { backgroundColor: getReferralTypeColor(caseItem.referral_type) },
                   ]}
                 >
                   <Text style={styles.badgeText}>
-                    {getPriorityLabel(caseItem.priority)}
+                    {getReferralTypeLabel(caseItem.referral_type)}
                   </Text>
                 </View>
                 <View
@@ -204,11 +257,30 @@ export default function CasesScreen() {
                   <Text style={styles.transferValue}>{caseItem.transfer_from}</Text>
                 </View>
                 <View style={styles.transferItem}>
-                  <Ionicons name="location" size={18} color="#666" />
+                  <Ionicons name="location" size={18} color="#0066cc" />
                   <Text style={styles.transferLabel}>إلى:</Text>
                   <Text style={styles.transferValue}>{caseItem.transfer_to}</Text>
                 </View>
               </View>
+
+              {caseItem.status === 'pending' && canApproveReject && (
+                <View style={styles.actionButtons}>
+                  <TouchableOpacity
+                    style={styles.approveButton}
+                    onPress={() => handleApprove(caseItem.id)}
+                  >
+                    <Ionicons name="checkmark-circle" size={20} color="#fff" />
+                    <Text style={styles.actionButtonText}>قبول</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.rejectButton}
+                    onPress={() => handleReject(caseItem.id)}
+                  >
+                    <Ionicons name="close-circle" size={20} color="#fff" />
+                    <Text style={styles.actionButtonText}>رفض</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
 
               <View style={styles.caseFooter}>
                 <Text style={styles.createdBy}>
@@ -258,7 +330,16 @@ export default function CasesScreen() {
 
               <TextInput
                 style={styles.input}
-                placeholder="اسم المريض"
+                placeholder="رقم الإحالة *"
+                value={formData.referral_number}
+                onChangeText={(text) =>
+                  setFormData({ ...formData, referral_number: text })
+                }
+              />
+
+              <TextInput
+                style={styles.input}
+                placeholder="اسم المريض *"
                 value={formData.patient_name}
                 onChangeText={(text) =>
                   setFormData({ ...formData, patient_name: text })
@@ -267,10 +348,19 @@ export default function CasesScreen() {
 
               <TextInput
                 style={styles.input}
-                placeholder="العمر"
+                placeholder="العمر *"
                 value={formData.age}
                 onChangeText={(text) => setFormData({ ...formData, age: text })}
                 keyboardType="number-pad"
+              />
+
+              <TextInput
+                style={styles.input}
+                placeholder="القسم *"
+                value={formData.department}
+                onChangeText={(text) =>
+                  setFormData({ ...formData, department: text })
+                }
               />
 
               <View style={styles.pickerContainer}>
@@ -288,7 +378,7 @@ export default function CasesScreen() {
 
               <TextInput
                 style={[styles.input, styles.textArea]}
-                placeholder="وصف الحالة"
+                placeholder="وصف الحالة *"
                 value={formData.case_description}
                 onChangeText={(text) =>
                   setFormData({ ...formData, case_description: text })
@@ -299,54 +389,70 @@ export default function CasesScreen() {
 
               <TextInput
                 style={styles.input}
-                placeholder="من (الموقع)"
+                placeholder="من (الموقع) *"
                 value={formData.transfer_from}
                 onChangeText={(text) =>
                   setFormData({ ...formData, transfer_from: text })
                 }
               />
 
-              <TextInput
-                style={styles.input}
-                placeholder="إلى (الوجهة)"
-                value={formData.transfer_to}
-                onChangeText={(text) =>
-                  setFormData({ ...formData, transfer_to: text })
-                }
-              />
+              <Text style={styles.formLabel}>إلى (المستشفى المستقبِل) *</Text>
+              <View style={styles.pickerContainer}>
+                <Picker
+                  selectedValue={formData.transfer_to}
+                  onValueChange={(itemValue) =>
+                    setFormData({ ...formData, transfer_to: itemValue })
+                  }
+                  style={styles.picker}
+                >
+                  <Picker.Item label="مستشفى المخواه العام" value="مستشفى المخواه العام" />
+                  <Picker.Item label="مستشفى الملك فهد بالباحة" value="مستشفى الملك فهد بالباحة" />
+                  <Picker.Item label="مستشفى الأمير مشاري بن سعود ببلجرشي" value="مستشفى الأمير مشاري بن سعود ببلجرشي" />
+                </Picker>
+              </View>
 
-              <Text style={styles.formLabel}>الأولوية</Text>
+              <Text style={styles.formLabel}>نوع الإحالة *</Text>
               <View style={styles.radioGroup}>
                 <TouchableOpacity
                   style={[
                     styles.radioButton,
-                    formData.priority === 'normal' && styles.radioButtonActive,
+                    formData.referral_type === 'life_saving' && styles.radioButtonActiveRed,
                   ]}
-                  onPress={() => setFormData({ ...formData, priority: 'normal' })}
+                  onPress={() => setFormData({ ...formData, referral_type: 'life_saving' })}
                 >
+                  <Ionicons
+                    name="heart"
+                    size={20}
+                    color={formData.referral_type === 'life_saving' ? '#fff' : '#666'}
+                  />
                   <Text
                     style={[
                       styles.radioText,
-                      formData.priority === 'normal' && styles.radioTextActive,
+                      formData.referral_type === 'life_saving' && styles.radioTextActive,
                     ]}
                   >
-                    عادي
+                    إنقاذ حياة
                   </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[
                     styles.radioButton,
-                    formData.priority === 'urgent' && styles.radioButtonActiveRed,
+                    formData.referral_type === 'emergency' && styles.radioButtonActive,
                   ]}
-                  onPress={() => setFormData({ ...formData, priority: 'urgent' })}
+                  onPress={() => setFormData({ ...formData, referral_type: 'emergency' })}
                 >
+                  <Ionicons
+                    name="warning"
+                    size={20}
+                    color={formData.referral_type === 'emergency' ? '#fff' : '#666'}
+                  />
                   <Text
                     style={[
                       styles.radioText,
-                      formData.priority === 'urgent' && styles.radioTextActive,
+                      formData.referral_type === 'emergency' && styles.radioTextActive,
                     ]}
                   >
-                    عاجل
+                    طارئة
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -407,12 +513,19 @@ const styles = StyleSheet.create({
   },
   caseHeaderLeft: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     flex: 1,
   },
   caseInfo: {
     marginLeft: 12,
     flex: 1,
+  },
+  referralNumber: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#0066cc',
+    textAlign: 'right',
+    marginBottom: 4,
   },
   patientName: {
     fontSize: 18,
@@ -426,10 +539,16 @@ const styles = StyleSheet.create({
     marginTop: 4,
     textAlign: 'right',
   },
+  department: {
+    fontSize: 13,
+    color: '#0066cc',
+    marginTop: 4,
+    textAlign: 'right',
+  },
   badges: {
     alignItems: 'flex-end',
   },
-  priorityBadge: {
+  typeBadge: {
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
@@ -462,6 +581,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 8,
+    justifyContent: 'flex-end',
   },
   transferLabel: {
     fontSize: 14,
@@ -473,6 +593,37 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#1a1a1a',
     marginLeft: 4,
+  },
+  actionButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+  approveButton: {
+    flex: 1,
+    flexDirection: 'row',
+    backgroundColor: '#4caf50',
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 8,
+  },
+  rejectButton: {
+    flex: 1,
+    flexDirection: 'row',
+    backgroundColor: '#f44336',
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 8,
+  },
+  actionButtonText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginLeft: 6,
   },
   caseFooter: {
     paddingTop: 12,
@@ -526,7 +677,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 24,
-    maxHeight: '90%',
+    maxHeight: '95%',
   },
   modalHeader: {
     flexDirection: 'row',
@@ -574,14 +725,16 @@ const styles = StyleSheet.create({
   },
   radioButton: {
     flex: 1,
+    flexDirection: 'row',
     backgroundColor: '#f5f5f5',
     padding: 16,
     borderRadius: 8,
     marginHorizontal: 4,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   radioButtonActive: {
-    backgroundColor: '#0066cc',
+    backgroundColor: '#ff9800',
   },
   radioButtonActiveRed: {
     backgroundColor: '#f44336',
@@ -589,6 +742,7 @@ const styles = StyleSheet.create({
   radioText: {
     fontSize: 16,
     color: '#666',
+    marginLeft: 8,
   },
   radioTextActive: {
     color: '#fff',
