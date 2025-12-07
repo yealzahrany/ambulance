@@ -101,3 +101,99 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "بناء تطبيق موبايل متكامل لإدارة خدمات الإسعاف مع صلاحيات متعددة للمستخدمين"
+
+backend:
+  - task: "Cases CRUD API (Create, Read, Update, Delete)"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تم إضافة وظائف التعديل والحذف للحالات. يدعم التحديث الكامل للحالة، والحذف مع فحص الصلاحيات (المسؤول أو منشئ الحالة فقط)"
+
+  - task: "Users CRUD API (Create, Read, Update, Delete)"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "API للمستخدمين موجود بالفعل. يدعم الإنشاء، القراءة، التحديث، والحذف"
+
+  - task: "Ambulances CRUD API (Create, Read, Update, Delete)"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "API لسيارات الإسعاف موجود بالفعل. يدعم الإنشاء، القراءة، التحديث، والحذف"
+
+frontend:
+  - task: "Cases Screen - Edit & Delete functionality"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/app/(tabs)/cases.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تم إضافة أزرار التعديل والحذف لكل حالة. التعديل يفتح نفس النموذج مع البيانات الحالية. الحذف يطلب تأكيد قبل الحذف. يمكن للمسؤول أو منشئ الحالة فقط التعديل/الحذف"
+
+  - task: "Users Screen - Edit functionality"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/app/(tabs)/users.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تم إضافة أيقونة التعديل لكل مستخدم (ما عدا المسؤول). التعديل يفتح نفس النموذج مع البيانات الحالية. كلمة المرور اختيارية عند التعديل"
+
+  - task: "Ambulances Screen - Edit & Delete functionality"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/app/(tabs)/ambulances.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "تم إضافة أزرار التعديل والحذف لكل إسعاف. التعديل يفتح نفس النموذج مع البيانات الحالية بما في ذلك الحالة. الحذف يطلب تأكيد قبل الحذف"
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Cases Screen - Edit & Delete functionality"
+    - "Users Screen - Edit functionality"
+    - "Ambulances Screen - Edit & Delete functionality"
+    - "Cases CRUD API (Create, Read, Update, Delete)"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: "تم الانتهاء من المراحل 1-3 من خطة التطوير. تم إضافة وظائف التعديل والحذف لـ: الحالات (Cases)، المستخدمين (Users)، وسيارات الإسعاف (Ambulances). جميع التغييرات تتضمن فحص الصلاحيات والتأكيد قبل الحذف. Backend endpoints متاحة للاختبار. يرجى اختبار هذه الوظائف الثلاث الأساسية"
