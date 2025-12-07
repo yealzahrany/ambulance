@@ -572,13 +572,16 @@ const styles = StyleSheet.create({
     color: '#1a1a1a',
   },
   pickerContainer: {
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#fff',
     borderRadius: 12,
     marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#ddd',
     overflow: 'hidden',
   },
   picker: {
     height: 50,
+    backgroundColor: '#fff',
   },
   formLabel: {
     fontSize: 16,
