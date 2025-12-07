@@ -223,6 +223,22 @@ export default function AmbulancesScreen() {
                 <Text style={styles.assignText}>تعيين سائق</Text>
               </TouchableOpacity>
             </View>
+
+            <View style={styles.actionButtons}>
+              <TouchableOpacity
+                style={styles.editButton}
+                onPress={() => handleEdit(ambulance)}
+              >
+                <Ionicons name="create-outline" size={20} color="#0066cc" />
+                <Text style={styles.editText}>تعديل</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.deleteIconButton}
+                onPress={() => handleDelete(ambulance.id, ambulance.vehicle_number)}
+              >
+                <Ionicons name="trash-outline" size={20} color="#f44336" />
+              </TouchableOpacity>
+            </View>
           </View>
         ))}
       </ScrollView>
