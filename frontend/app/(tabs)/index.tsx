@@ -47,11 +47,15 @@ export default function HomeScreen() {
       case 'admin':
         return 'مدير النظام';
       case 'driver':
-        return 'سائق';
+        return 'مسعف / سائق';
       case 'case_entry':
-        return 'مدخل حالات';
+        return 'قسم الإحالة';
+      case 'nursing':
+        return 'قسم التمريض';
       case 'maintenance':
         return 'قسم الصيانة';
+      case 'viewer':
+        return 'حساب متابعة';
       default:
         return '';
     }
