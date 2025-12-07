@@ -78,13 +78,34 @@ export default function CasesScreen() {
 
     try {
       setSubmitting(true);
-      await api.post('/cases', {
-        ...formData,
-        age: parseInt(formData.age),
-        priority: formData.referral_type === 'life_saving' ? 'urgent' : 'normal',
-      });
-      Alert.alert('نجاح', 'تم إضافة الحالة بنجاح');
+      
+      if (editingCase) {
+        // Update existing case
+        await api.put(`/cases/${editingCase.id}`, {
+          referral_number: formData.referral_number,
+          patient_name: formData.patient_name,
+          age: parseInt(formData.age),
+          gender: formData.gender,
+          department: formData.department,
+          case_description: formData.case_description,
+          transfer_from: formData.transfer_from,
+          transfer_to: formData.transfer_to,
+          referral_type: formData.referral_type,
+          priority: formData.referral_type === 'life_saving' ? 'urgent' : 'normal',
+        });
+        Alert.alert('نجاح', 'تم تحديث الحالة بنجاح');
+      } else {
+        // Create new case
+        await api.post('/cases', {
+          ...formData,
+          age: parseInt(formData.age),
+          priority: formData.referral_type === 'life_saving' ? 'urgent' : 'normal',
+        });
+        Alert.alert('نجاح', 'تم إضافة الحالة بنجاح');
+      }
+      
       setModalVisible(false);
+      setEditingCase(null);
       setFormData({
         referral_number: '',
         patient_name: '',
@@ -98,10 +119,49 @@ export default function CasesScreen() {
       });
       loadCases();
     } catch (error: any) {
-      Alert.alert('خطأ', error.response?.data?.detail || 'فشل إضافة الحالة');
+      Alert.alert('خطأ', error.response?.data?.detail || 'فشل حفظ الحالة');
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleEdit = (caseItem: any) => {
+    setEditingCase(caseItem);
+    setFormData({
+      referral_number: caseItem.referral_number,
+      patient_name: caseItem.patient_name,
+      age: caseItem.age.toString(),
+      gender: caseItem.gender,
+      department: caseItem.department,
+      case_description: caseItem.case_description,
+      transfer_from: caseItem.transfer_from,
+      transfer_to: caseItem.transfer_to,
+      referral_type: caseItem.referral_type,
+    });
+    setModalVisible(true);
+  };
+
+  const handleDelete = (caseId: string, referralNumber: string) => {
+    Alert.alert(
+      'حذف الحالة',
+      `هل أنت متأكد من حذف الحالة رقم ${referralNumber}؟`,
+      [
+        { text: 'إلغاء', style: 'cancel' },
+        {
+          text: 'حذف',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await api.delete(`/cases/${caseId}`);
+              Alert.alert('نجاح', 'تم حذف الحالة بنجاح');
+              loadCases();
+            } catch (error) {
+              Alert.alert('خطأ', 'فشل حذف الحالة');
+            }
+          },
+        },
+      ]
+    );
   };
 
   const handleApprove = async (caseId: string) => {
