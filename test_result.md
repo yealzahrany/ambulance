@@ -107,39 +107,48 @@ user_problem_statement: "بناء تطبيق موبايل متكامل لإدا�
 backend:
   - task: "Cases CRUD API (Create, Read, Update, Delete)"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "تم إضافة وظائف التعديل والحذف للحالات. يدعم التحديث الكامل للحالة، والحذف مع فحص الصلاحيات (المسؤول أو منشئ الحالة فقط)"
+      - working: true
+        agent: "testing"
+        comment: "✅ تم اختبار Cases API بنجاح. PUT /api/cases/{id} يعمل بشكل صحيح للمنشئ والمشرف، ويرفض الوصول غير المصرح (403). DELETE /api/cases/{id} يعمل بشكل صحيح للمنشئ والمشرف، ويرفض الوصول غير المصرح (403). جميع اختبارات الصلاحيات تعمل كما هو متوقع."
 
   - task: "Users CRUD API (Create, Read, Update, Delete)"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "API للمستخدمين موجود بالفعل. يدعم الإنشاء، القراءة، التحديث، والحذف"
+      - working: true
+        agent: "testing"
+        comment: "✅ تم اختبار Users API بنجاح. PUT /api/users/{id} يعمل بشكل صحيح للمشرف مع جميع الحقول (email, name, phone) مع وبدون كلمة المرور. يرفض الوصول غير المصرح للمستخدمين العاديين (403). التحديث مع كلمة المرور اختيارية يعمل بشكل صحيح."
 
   - task: "Ambulances CRUD API (Create, Read, Update, Delete)"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "API لسيارات الإسعاف موجود بالفعل. يدعم الإنشاء، القراءة، التحديث، والحذف"
+      - working: true
+        agent: "testing"
+        comment: "✅ تم اختبار Ambulances API بنجاح. PUT /api/ambulances/{id} يعمل بشكل صحيح للمشرف مع جميع الحقول بما في ذلك الحالة (status). يرفض الوصول غير المصرح للمستخدمين العاديين (403). تحديث الحالة من maintenance إلى active يعمل بشكل صحيح."
 
 frontend:
   - task: "Cases Screen - Edit & Delete functionality"
