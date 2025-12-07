@@ -54,23 +54,30 @@ class APITester:
     
     def make_request(self, method, endpoint, token=None, json_data=None):
         """Make authenticated API request"""
-        headers = {}
+        headers = {"Content-Type": "application/json"}
         if token:
             headers["Authorization"] = f"Bearer {token}"
         
         try:
+            timeout = 30  # 30 seconds timeout
             if method == "GET":
-                response = requests.get(f"{API_URL}{endpoint}", headers=headers)
+                response = requests.get(f"{API_URL}{endpoint}", headers=headers, timeout=timeout)
             elif method == "POST":
-                response = requests.post(f"{API_URL}{endpoint}", headers=headers, json=json_data)
+                response = requests.post(f"{API_URL}{endpoint}", headers=headers, json=json_data, timeout=timeout)
             elif method == "PUT":
-                response = requests.put(f"{API_URL}{endpoint}", headers=headers, json=json_data)
+                response = requests.put(f"{API_URL}{endpoint}", headers=headers, json=json_data, timeout=timeout)
             elif method == "DELETE":
-                response = requests.delete(f"{API_URL}{endpoint}", headers=headers)
+                response = requests.delete(f"{API_URL}{endpoint}", headers=headers, timeout=timeout)
             
             return response
+        except requests.exceptions.Timeout:
+            print(f"Request timeout for {method} {endpoint}")
+            return None
+        except requests.exceptions.ConnectionError:
+            print(f"Connection error for {method} {endpoint}")
+            return None
         except Exception as e:
-            print(f"Request error: {str(e)}")
+            print(f"Request error for {method} {endpoint}: {str(e)}")
             return None
     
     def setup_test_data(self):
