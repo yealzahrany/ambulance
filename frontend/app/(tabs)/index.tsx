@@ -155,6 +155,17 @@ export default function HomeScreen() {
         </View>
       )}
 
+      {user?.role === 'nursing' && (
+        <View style={styles.infoContainer}>
+          <View style={styles.infoCard}>
+            <Ionicons name="medkit" size={24} color="#9c27b0" />
+            <Text style={styles.infoText}>
+              مرحباً بك في قسم التمريض. يمكنك إدخال حالات المرضى والقيام بالتشييك الطبي اليومي للمعدات الطبية في الإسعافات.
+            </Text>
+          </View>
+        </View>
+      )}
+
       {user?.role === 'maintenance' && (
         <View style={styles.infoContainer}>
           <View style={styles.infoCard}>
