@@ -496,6 +496,14 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: 'bold',
   },
+  userActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  editIconButton: {
+    padding: 8,
+    marginLeft: 8,
+  },
   deleteButton: {
     padding: 8,
   },
