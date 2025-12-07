@@ -329,6 +329,8 @@ class APITester:
             print("❌ No test ambulance available for testing")
             return False
         
+        test_results = []
+        
         # Test 1: Update ambulance with all fields including status
         print("\n1. Testing ambulance update with all fields...")
         update_data = {
@@ -341,10 +343,12 @@ class APITester:
         response = self.make_request("PUT", f"/ambulances/{self.test_ambulance_id}", self.admin_token, update_data)
         if response and response.status_code == 200:
             print("✅ Ambulance update successful")
+            test_results.append(True)
         else:
             print(f"❌ Ambulance update failed: {response.status_code if response else 'No response'}")
             if response:
                 print(f"   Response: {response.text}")
+            test_results.append(False)
         
         # Test 2: Update ambulance status to active
         print("\n2. Testing ambulance status update to active...")
@@ -353,24 +357,28 @@ class APITester:
         response = self.make_request("PUT", f"/ambulances/{self.test_ambulance_id}", self.admin_token, update_data)
         if response and response.status_code == 200:
             print("✅ Ambulance status update successful")
+            test_results.append(True)
         else:
             print(f"❌ Ambulance status update failed: {response.status_code if response else 'No response'}")
             if response:
                 print(f"   Response: {response.text}")
+            test_results.append(False)
         
         # Test 3: Update ambulance by non-admin (should fail)
         print("\n3. Testing ambulance update by non-admin...")
         response = self.make_request("PUT", f"/ambulances/{self.test_ambulance_id}", self.driver_token, update_data)
         if response and response.status_code == 403:
             print("✅ Ambulance update by non-admin correctly denied")
-            return True
+            test_results.append(True)
         elif response:
             print(f"❌ Ambulance update by non-admin should have failed with 403, got: {response.status_code}")
             print(f"   Response: {response.text}")
+            test_results.append(False)
         else:
             print("❌ No response received for ambulance update by non-admin")
+            test_results.append(False)
         
-        return False
+        return all(test_results)
     
     def run_all_tests(self):
         """Run all API tests"""
