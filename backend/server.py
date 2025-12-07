@@ -112,19 +112,20 @@ class ScheduleResponse(BaseModel):
 
 class DailyCheckCreate(BaseModel):
     ambulance_id: str
-    # Mechanical checks (for drivers and maintenance)
-    fuel_level: Optional[str] = None  # full, half, low
-    oil_status: Optional[bool] = None
-    tire_condition: Optional[bool] = None
-    electrical_system: Optional[bool] = None
-    mechanical_status: Optional[bool] = None
-    # Medical equipment (for nursing)
-    medical_equipment_complete: Optional[bool] = None
-    oxygen_cylinders: Optional[bool] = None
-    first_aid_kit: Optional[bool] = None
-    defibrillator: Optional[bool] = None
-    # General
-    cleanliness: Optional[bool] = None
+    check_type: str  # "driver" or "nursing"
+    
+    # Driver checks
+    fuel_level: Optional[str] = None  # full, half, low, quarter
+    exterior_condition: Optional[str] = None  # excellent, good, needs_attention
+    tire_condition: Optional[str] = None  # excellent, good, needs_replacement
+    cabin_condition: Optional[str] = None  # excellent, good, needs_cleaning
+    cleanliness: Optional[str] = None  # excellent, good, needs_cleaning
+    
+    # Nursing checks
+    cabin_cleanliness: Optional[str] = None  # excellent, good, needs_cleaning
+    medical_equipment: Optional[str] = None  # complete, incomplete, needs_maintenance
+    oxygen_level: Optional[str] = None  # full, half, low, empty
+    
     notes: Optional[str] = None
 
 class DailyCheckResponse(BaseModel):
