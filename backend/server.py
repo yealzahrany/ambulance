@@ -1026,8 +1026,8 @@ async def get_trips_report(
 ):
     # Get trips in date range
     trips = await db.trips.find({
-        "start_time": {"$gte": date_from, "$lte": date_to + "T23:59:59"}
-    }).sort("start_time", -1).to_list(1000)
+        "departure_time": {"$gte": date_from, "$lte": date_to + "T23:59:59"}
+    }).sort("departure_time", -1).to_list(1000)
     
     # Enrich with ambulance and driver info
     for trip in trips:
