@@ -1023,7 +1023,7 @@ async def get_daily_checks_report(
 async def get_trips_report(
     date_from: str,
     date_to: str,
-    current_user: dict = Depends(require_role(UserRole.ADMIN))
+    current_user: dict = Depends(require_role(UserRole.ADMIN, UserRole.MANAGER))
 ):
     # Get trips in date range
     trips = await db.trips.find({
