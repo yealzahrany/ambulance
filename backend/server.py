@@ -990,7 +990,7 @@ async def get_daily_checks_report(
     ambulance_id: str,
     date_from: str,
     date_to: str,
-    current_user: dict = Depends(require_role(UserRole.ADMIN))
+    current_user: dict = Depends(require_role(UserRole.ADMIN, UserRole.MANAGER))
 ):
     # Get ambulance info
     ambulance = await db.ambulances.find_one({"_id": ObjectId(ambulance_id)})
