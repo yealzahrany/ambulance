@@ -1,0 +1,368 @@
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+  Alert,
+  Platform,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Picker } from '@react-native-picker/picker';
+import api from '../../utils/api';
+import * as FileSystem from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
+
+export default function ReportsScreen() {
+  const [ambulances, setAmbulances] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [selectedAmbulance, setSelectedAmbulance] = useState('');
+  const [dateFrom, setDateFrom] = useState(new Date().toISOString().split('T')[0]);
+  const [dateTo, setDateeTo] = useState(new Date().toISOString().split('T')[0]);
+
+  useEffect(() => {
+    loadAmbulances();
+  }, []);
+
+  const loadAmbulances = async () => {
+    try {
+      const response = await api.get('/ambulances');
+      setAmbulances(response.data);
+    } catch (error) {
+      console.error('Error loading ambulances:', error);
+    }
+  };
+
+  const downloadReport = async (reportType: string) => {
+    try {
+      setLoading(true);
+      let url = '';
+      let filename = '';
+
+      switch (reportType) {
+        case 'daily-checks':
+          if (!selectedAmbulance) {
+            Alert.alert('خطأ', 'الرجاء اختيار الإسعاف');
+            setLoading(false);
+            return;
+          }
+          url = `/reports/daily-checks?ambulance_id=${selectedAmbulance}&date_from=${dateFrom}&date_to=${dateTo}`;
+          filename = `daily_checks_${dateFrom}_to_${dateTo}.pdf`;
+          break;
+        case 'trips':
+          url = `/reports/trips?date_from=${dateFrom}&date_to=${dateTo}`;
+          filename = `trips_${dateFrom}_to_${dateTo}.pdf`;
+          break;
+        case 'maintenance':
+          url = `/reports/maintenance?date_from=${dateFrom}&date_to=${dateTo}`;
+          filename = `maintenance_${dateFrom}_to_${dateTo}.pdf`;
+          break;
+      }
+
+      const response = await api.get(url, {
+        responseType: 'blob',
+      });
+
+      if (Platform.OS === 'web') {
+        // For web, create download link
+        const blob = new Blob([response.data], { type: 'application/pdf' });
+        const link = document.createElement('a');
+        link.href = window.URL.createObjectURL(blob);
+        link.download = filename;
+        link.click();
+      } else {
+        // For mobile
+        const fileUri = FileSystem.documentDirectory + filename;
+        await FileSystem.writeAsStringAsync(fileUri, response.data, {
+          encoding: FileSystem.EncodingType.Base64,
+        });
+        await Sharing.shareAsync(fileUri);
+      }
+
+      Alert.alert('نجاح', 'تم تحميل التقرير بنجاح');
+    } catch (error: any) {
+      console.error('Error downloading report:', error);
+      Alert.alert('خطأ', 'فشل تحميل التقرير');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <ScrollView style={styles.container}>
+      <View style={styles.header}>
+        <Ionicons name="document-text" size={40} color="#0066cc" />
+        <Text style={styles.title}>التقارير</Text>
+        <Text style={styles.subtitle}>طباعة وتصدير التقارير</Text>
+      </View>
+
+      {/* Date Range Selection */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>الفترة الزمنية</Text>
+        
+        <View style={styles.dateRow}>
+          <View style={styles.dateContainer}>
+            <Text style={styles.dateLabel}>من</Text>
+            <TouchableOpacity style={styles.dateInput}>
+              <Text>{dateFrom}</Text>
+            </TouchableOpacity>
+          </View>
+          
+          <View style={styles.dateContainer}>
+            <Text style={styles.dateLabel}>إلى</Text>
+            <TouchableOpacity style={styles.dateInput}>
+              <Text>{dateTo}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+        
+        <Text style={styles.hint}>* يمكنك تغيير التواريخ من الإعدادات</Text>
+      </View>
+
+      {/* Daily Check Report */}
+      <View style={styles.reportCard}>
+        <View style={styles.reportHeader}>
+          <Ionicons name="checkmark-circle" size={32} color="#4caf50" />
+          <View style={styles.reportInfo}>
+            <Text style={styles.reportTitle}>تقرير التشييك اليومي</Text>
+            <Text style={styles.reportDescription}>
+              تشييك السائق والتمريض لكل إسعاف
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.ambulancePicker}>
+          <Text style={styles.pickerLabel}>اختر الإسعاف *</Text>
+          <View style={styles.pickerContainer}>
+            <Picker
+              selectedValue={selectedAmbulance}
+              onValueChange={(itemValue) => setSelectedAmbulance(itemValue)}
+              style={styles.picker}
+            >
+              <Picker.Item label="اختر الإسعاف" value="" />
+              {ambulances.map((ambulance) => (
+                <Picker.Item
+                  key={ambulance.id}
+                  label={ambulance.vehicle_number}
+                  value={ambulance.id}
+                />
+              ))}
+            </Picker>
+          </View>
+        </View>
+
+        <TouchableOpacity
+          style={[styles.downloadButton, loading && styles.downloadButtonDisabled]}
+          onPress={() => downloadReport('daily-checks')}
+          disabled={loading}
+        >
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <>
+              <Ionicons name="download" size={20} color="#fff" />
+              <Text style={styles.downloadButtonText}>تحميل التقرير</Text>
+            </>
+          )}
+        </TouchableOpacity>
+      </View>
+
+      {/* Trips Report */}
+      <View style={styles.reportCard}>
+        <View style={styles.reportHeader}>
+          <Ionicons name="navigate" size={32} color="#9c27b0" />
+          <View style={styles.reportInfo}>
+            <Text style={styles.reportTitle}>تقرير الرحلات</Text>
+            <Text style={styles.reportDescription}>
+              جميع الرحلات مع السائق والوجهة والبيانات
+            </Text>
+          </View>
+        </View>
+
+        <TouchableOpacity
+          style={[styles.downloadButton, loading && styles.downloadButtonDisabled]}
+          onPress={() => downloadReport('trips')}
+          disabled={loading}
+        >
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <>
+              <Ionicons name="download" size={20} color="#fff" />
+              <Text style={styles.downloadButtonText}>تحميل التقرير</Text>
+            </>
+          )}
+        </TouchableOpacity>
+      </View>
+
+      {/* Maintenance Report */}
+      <View style={styles.reportCard}>
+        <View style={styles.reportHeader}>
+          <Ionicons name="build" size={32} color="#ff9800" />
+          <View style={styles.reportInfo}>
+            <Text style={styles.reportTitle}>تقرير الصيانة</Text>
+            <Text style={styles.reportDescription}>
+              جميع بلاغات الصيانة والحالة
+            </Text>
+          </View>
+        </View>
+
+        <TouchableOpacity
+          style={[styles.downloadButton, loading && styles.downloadButtonDisabled]}
+          onPress={() => downloadReport('maintenance')}
+          disabled={loading}
+        >
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <>
+              <Ionicons name="download" size={20} color="#fff" />
+              <Text style={styles.downloadButtonText}>تحميل التقرير</Text>
+            </>
+          )}
+        </TouchableOpacity>
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f5f5f5',
+  },
+  header: {
+    backgroundColor: '#fff',
+    padding: 24,
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e0e0e0',
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#1a1a1a',
+    marginTop: 12,
+  },
+  subtitle: {
+    fontSize: 14,
+    color: '#666',
+    marginTop: 4,
+  },
+  section: {
+    backgroundColor: '#fff',
+    padding: 16,
+    marginTop: 16,
+    marginHorizontal: 16,
+    borderRadius: 12,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#1a1a1a',
+    marginBottom: 16,
+    textAlign: 'right',
+  },
+  dateRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  dateContainer: {
+    flex: 1,
+  },
+  dateLabel: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#666',
+    marginBottom: 8,
+    textAlign: 'right',
+  },
+  dateInput: {
+    backgroundColor: '#f5f5f5',
+    padding: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#ddd',
+  },
+  hint: {
+    fontSize: 12,
+    color: '#999',
+    marginTop: 8,
+    textAlign: 'right',
+  },
+  reportCard: {
+    backgroundColor: '#fff',
+    padding: 16,
+    marginTop: 16,
+    marginHorizontal: 16,
+    borderRadius: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  reportHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  reportInfo: {
+    flex: 1,
+    marginLeft: 12,
+    alignItems: 'flex-end',
+  },
+  reportTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#1a1a1a',
+    textAlign: 'right',
+  },
+  reportDescription: {
+    fontSize: 14,
+    color: '#666',
+    marginTop: 4,
+    textAlign: 'right',
+  },
+  ambulancePicker: {
+    marginBottom: 16,
+  },
+  pickerLabel: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#666',
+    marginBottom: 8,
+    textAlign: 'right',
+  },
+  pickerContainer: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    overflow: 'hidden',
+  },
+  picker: {
+    height: 50,
+    backgroundColor: '#fff',
+  },
+  downloadButton: {
+    backgroundColor: '#0066cc',
+    borderRadius: 8,
+    padding: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  downloadButtonDisabled: {
+    opacity: 0.6,
+  },
+  downloadButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginLeft: 8,
+  },
+});
