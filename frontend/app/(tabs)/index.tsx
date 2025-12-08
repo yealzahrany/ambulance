@@ -47,6 +47,8 @@ export default function HomeScreen() {
     switch (user?.role) {
       case 'admin':
         return 'مدير النظام';
+      case 'manager':
+        return 'مدير النظام';
       case 'driver':
         return 'مسعف / سائق';
       case 'case_entry':
