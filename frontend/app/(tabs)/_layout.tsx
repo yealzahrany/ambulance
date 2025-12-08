@@ -25,18 +25,20 @@ export default function TabsLayout() {
   // Admin tabs
   if (user.role === 'admin') {
     return (
-      <Tabs
-        screenOptions={{
-          tabBarActiveTintColor: '#0066cc',
-          tabBarInactiveTintColor: '#666',
-          headerShown: true,
-          tabBarStyle: {
-            height: 60,
-            paddingBottom: 8,
-            paddingTop: 8,
-          },
-        }}
-      >
+      <>
+        <NotificationBanner />
+        <Tabs
+          screenOptions={{
+            tabBarActiveTintColor: '#0066cc',
+            tabBarInactiveTintColor: '#666',
+            headerShown: true,
+            tabBarStyle: {
+              height: 60,
+              paddingBottom: 8,
+              paddingTop: 8,
+            },
+          }}
+        >
         <Tabs.Screen
           name="index"
           options={{
