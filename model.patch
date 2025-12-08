@@ -1,400 +1,405 @@
-diff --git a/frontend/contexts/AuthContext.tsx b/frontend/contexts/AuthContext.tsx
-index dcc00ad..cec3c6d 100644
---- a/frontend/contexts/AuthContext.tsx
-+++ b/frontend/contexts/AuthContext.tsx
-@@ -1,7 +1,6 @@
- import React, { createContext, useState, useContext, useEffect } from 'react';
- import AsyncStorage from '@react-native-async-storage/async-storage';
- import axios from 'axios';
--import { useRouter } from 'expo-router';
- 
- const BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
- 
 diff --git a/model.patch b/model.patch
-index 803e8f7..e69de29 100644
+index 90ae389..e69de29 100644
 --- a/model.patch
 +++ b/model.patch
-@@ -1,383 +0,0 @@
+@@ -1,400 +0,0 @@
 -diff --git a/frontend/contexts/AuthContext.tsx b/frontend/contexts/AuthContext.tsx
--index cec3c6d..dcc00ad 100644
+-index dcc00ad..cec3c6d 100644
 ---- a/frontend/contexts/AuthContext.tsx
 -+++ b/frontend/contexts/AuthContext.tsx
--@@ -1,6 +1,7 @@
+-@@ -1,7 +1,6 @@
 - import React, { createContext, useState, useContext, useEffect } from 'react';
 - import AsyncStorage from '@react-native-async-storage/async-storage';
 - import axios from 'axios';
--+import { useRouter } from 'expo-router';
+--import { useRouter } from 'expo-router';
 - 
 - const BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
 - 
 -diff --git a/model.patch b/model.patch
--index fa60ef1..e69de29 100644
+-index 803e8f7..e69de29 100644
 ---- a/model.patch
 -+++ b/model.patch
--@@ -1,366 +0,0 @@
+-@@ -1,383 +0,0 @@
+--diff --git a/frontend/contexts/AuthContext.tsx b/frontend/contexts/AuthContext.tsx
+--index cec3c6d..dcc00ad 100644
+----- a/frontend/contexts/AuthContext.tsx
+--+++ b/frontend/contexts/AuthContext.tsx
+--@@ -1,6 +1,7 @@
+-- import React, { createContext, useState, useContext, useEffect } from 'react';
+-- import AsyncStorage from '@react-native-async-storage/async-storage';
+-- import axios from 'axios';
+--+import { useRouter } from 'expo-router';
+-- 
+-- const BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
+-- 
 --diff --git a/model.patch b/model.patch
---index f45dc4c..e69de29 100644
+--index fa60ef1..e69de29 100644
 ----- a/model.patch
 --+++ b/model.patch
---@@ -1,361 +0,0 @@
----diff --git a/frontend/app/index.tsx b/frontend/app/index.tsx
----index df3645c..a232394 100644
------- a/frontend/app/index.tsx
----+++ b/frontend/app/index.tsx
----@@ -25,8 +25,10 @@ export default function LoginScreen() {
----   const router = useRouter();
---- 
----   useEffect(() => {
-----    if (!loading && user) {
-----      router.replace('/(tabs)');
----+    if (!loading) {
----+      if (user) {
----+        router.replace('/(tabs)');
----+      }
----     }
----   }, [user, loading]);
---- 
----@@ -53,11 +55,6 @@ export default function LoginScreen() {
----       </View>
----     );
----   }
-----  
-----  // If user is logged out, make sure we're on login screen
-----  if (!user && !loading) {
-----    // Already on login screen, do nothing
-----  }
---- 
----   return (
----     <KeyboardAvoidingView
+--@@ -1,366 +0,0 @@
 ---diff --git a/model.patch b/model.patch
----index bbf4d07..e69de29 100644
+---index f45dc4c..e69de29 100644
 ------ a/model.patch
 ---+++ b/model.patch
----@@ -1,327 +0,0 @@
+---@@ -1,361 +0,0 @@
+----diff --git a/frontend/app/index.tsx b/frontend/app/index.tsx
+----index df3645c..a232394 100644
+------- a/frontend/app/index.tsx
+----+++ b/frontend/app/index.tsx
+----@@ -25,8 +25,10 @@ export default function LoginScreen() {
+----   const router = useRouter();
+---- 
+----   useEffect(() => {
+-----    if (!loading && user) {
+-----      router.replace('/(tabs)');
+----+    if (!loading) {
+----+      if (user) {
+----+        router.replace('/(tabs)');
+----+      }
+----     }
+----   }, [user, loading]);
+---- 
+----@@ -53,11 +55,6 @@ export default function LoginScreen() {
+----       </View>
+----     );
+----   }
+-----  
+-----  // If user is logged out, make sure we're on login screen
+-----  if (!user && !loading) {
+-----    // Already on login screen, do nothing
+-----  }
+---- 
+----   return (
+----     <KeyboardAvoidingView
 ----diff --git a/model.patch b/model.patch
-----index b17fed4..e69de29 100644
+----index bbf4d07..e69de29 100644
 ------- a/model.patch
 ----+++ b/model.patch
-----@@ -1,322 +0,0 @@
+----@@ -1,327 +0,0 @@
 -----diff --git a/model.patch b/model.patch
------index 795f80d..e69de29 100644
+-----index b17fed4..e69de29 100644
 -------- a/model.patch
 -----+++ b/model.patch
------@@ -1,317 +0,0 @@
-------diff --git a/frontend/app/(tabs)/_layout.tsx b/frontend/app/(tabs)/_layout.tsx
-------index 568f0de..efbffcf 100644
---------- a/frontend/app/(tabs)/_layout.tsx
-------+++ b/frontend/app/(tabs)/_layout.tsx
-------@@ -103,6 +103,7 @@ export default function TabsLayout() {
-------           }}
-------         />
-------       </Tabs>
-------+      </>
-------     );
-------   }
------- 
+-----@@ -1,322 +0,0 @@
 ------diff --git a/model.patch b/model.patch
-------index 21ba160..e69de29 100644
+------index 795f80d..e69de29 100644
 --------- a/model.patch
 ------+++ b/model.patch
-------@@ -1,300 +0,0 @@
--------diff --git a/frontend/app/index.tsx b/frontend/app/index.tsx
--------index a0ba5e5..df3645c 100644
----------- a/frontend/app/index.tsx
--------+++ b/frontend/app/index.tsx
--------@@ -53,6 +53,11 @@ export default function LoginScreen() {
--------       </View>
+------@@ -1,317 +0,0 @@
+-------diff --git a/frontend/app/(tabs)/_layout.tsx b/frontend/app/(tabs)/_layout.tsx
+-------index 568f0de..efbffcf 100644
+---------- a/frontend/app/(tabs)/_layout.tsx
+-------+++ b/frontend/app/(tabs)/_layout.tsx
+-------@@ -103,6 +103,7 @@ export default function TabsLayout() {
+-------           }}
+-------         />
+-------       </Tabs>
+-------+      </>
 -------     );
 -------   }
--------+  
--------+  // If user is logged out, make sure we're on login screen
--------+  if (!user && !loading) {
--------+    // Already on login screen, do nothing
--------+  }
 ------- 
--------   return (
--------     <KeyboardAvoidingView
 -------diff --git a/model.patch b/model.patch
--------index c61637d..e69de29 100644
+-------index 21ba160..e69de29 100644
 ---------- a/model.patch
 -------+++ b/model.patch
--------@@ -1,279 +0,0 @@
+-------@@ -1,300 +0,0 @@
+--------diff --git a/frontend/app/index.tsx b/frontend/app/index.tsx
+--------index a0ba5e5..df3645c 100644
+----------- a/frontend/app/index.tsx
+--------+++ b/frontend/app/index.tsx
+--------@@ -53,6 +53,11 @@ export default function LoginScreen() {
+--------       </View>
+--------     );
+--------   }
+--------+  
+--------+  // If user is logged out, make sure we're on login screen
+--------+  if (!user && !loading) {
+--------+    // Already on login screen, do nothing
+--------+  }
+-------- 
+--------   return (
+--------     <KeyboardAvoidingView
 --------diff --git a/model.patch b/model.patch
---------index e660894..e69de29 100644
+--------index c61637d..e69de29 100644
 ----------- a/model.patch
 --------+++ b/model.patch
---------@@ -1,274 +0,0 @@
+--------@@ -1,279 +0,0 @@
 ---------diff --git a/model.patch b/model.patch
----------index 9c20e81..e69de29 100644
+---------index e660894..e69de29 100644
 ------------ a/model.patch
 ---------+++ b/model.patch
----------@@ -1,269 +0,0 @@
+---------@@ -1,274 +0,0 @@
 ----------diff --git a/model.patch b/model.patch
-----------index d82cdb1..e69de29 100644
+----------index 9c20e81..e69de29 100644
 ------------- a/model.patch
 ----------+++ b/model.patch
-----------@@ -1,264 +0,0 @@
------------diff --git a/frontend/app/(tabs)/maintenance.tsx b/frontend/app/(tabs)/maintenance.tsx
------------index abb7434..5665cc8 100644
--------------- a/frontend/app/(tabs)/maintenance.tsx
------------+++ b/frontend/app/(tabs)/maintenance.tsx
------------@@ -112,12 +112,36 @@ export default function MaintenanceScreen() {
------------       });
------------       loadData();
------------     } catch (error: any) {
-------------      Alert.alert('خطأ', error.response?.data?.detail || 'فشل إضافة التقرير');
------------+      Alert.alert('خطأ', error.response?.data?.detail || 'فشل إضافة تقرير الصيانة');
------------     } finally {
------------       setSubmitting(false);
------------     }
------------   };
------------ 
------------+  const handleCloseMaintenance = (maintenanceId: string, ambulanceNumber: string) => {
------------+    Alert.alert(
------------+      'إغلاق بلاغ الصيانة',
------------+      `هل أنت متأكد من إغلاق بلاغ الصيانة للإسعاف ${ambulanceNumber} وإعادته للخدمة؟`,
------------+      [
------------+        { text: 'إلغاء', style: 'cancel' },
------------+        {
------------+          text: 'إغلاق وإعادة للخدمة',
------------+          style: 'default',
------------+          onPress: async () => {
------------+            try {
------------+              await api.put(`/maintenance/${maintenanceId}/close`);
------------+              Alert.alert('نجاح', 'تم إغلاق البلاغ وإعادة الإسعاف للخدمة');
------------+              loadData();
------------+            } catch (error) {
------------+              console.error('Error closing maintenance:', error);
------------+              Alert.alert('خطأ', 'فشل إغلاق بلاغ الصيانة');
------------+            }
------------+          },
------------+        },
------------+      ]
------------+    );
------------+  };
------------+
------------   const getStatusColor = (status: string) => {
------------     switch (status) {
------------       case 'pending':
------------@@ -780,4 +804,19 @@ const styles = StyleSheet.create({
------------     fontSize: 18,
------------     fontWeight: 'bold',
------------   },
------------+  closeButton: {
------------+    backgroundColor: '#4caf50',
------------+    borderRadius: 8,
------------+    padding: 12,
------------+    flexDirection: 'row',
------------+    alignItems: 'center',
------------+    justifyContent: 'center',
------------+    marginTop: 12,
------------+  },
------------+  closeButtonText: {
------------+    color: '#fff',
------------+    fontSize: 14,
------------+    fontWeight: 'bold',
------------+    marginLeft: 8,
------------+  },
------------ });
+----------@@ -1,269 +0,0 @@
 -----------diff --git a/model.patch b/model.patch
------------index cc646f4..e69de29 100644
+-----------index d82cdb1..e69de29 100644
 -------------- a/model.patch
 -----------+++ b/model.patch
------------@@ -1,197 +0,0 @@
-------------diff --git a/frontend/app/(tabs)/_layout.tsx b/frontend/app/(tabs)/_layout.tsx
-------------index 27a2e0d..ade9ab1 100644
---------------- a/frontend/app/(tabs)/_layout.tsx
-------------+++ b/frontend/app/(tabs)/_layout.tsx
-------------@@ -63,6 +63,33 @@ export default function TabsLayout() {
-------------             ),
-------------           }}
-------------         />
-------------+        <Tabs.Screen
-------------+          name="trips"
-------------+          options={{
-------------+            title: 'الرحلات',
-------------+            tabBarIcon: ({ color, size }) => (
-------------+              <Ionicons name="navigate" size={size} color={color} />
-------------+            ),
-------------+          }}
-------------+        />
-------------+        <Tabs.Screen
-------------+          name="cases"
-------------+          options={{
-------------+            title: 'الحالات',
-------------+            tabBarIcon: ({ color, size }) => (
-------------+              <Ionicons name="document-text" size={size} color={color} />
-------------+            ),
-------------+          }}
-------------+        />
-------------+        <Tabs.Screen
-------------+          name="maintenance"
-------------+          options={{
-------------+            title: 'الصيانة',
-------------+            tabBarIcon: ({ color, size }) => (
-------------+              <Ionicons name="build" size={size} color={color} />
-------------+            ),
-------------+          }}
-------------+        />
-------------         <Tabs.Screen
-------------           name="profile"
-------------           options={{
+-----------@@ -1,264 +0,0 @@
+------------diff --git a/frontend/app/(tabs)/maintenance.tsx b/frontend/app/(tabs)/maintenance.tsx
+------------index abb7434..5665cc8 100644
+--------------- a/frontend/app/(tabs)/maintenance.tsx
+------------+++ b/frontend/app/(tabs)/maintenance.tsx
+------------@@ -112,12 +112,36 @@ export default function MaintenanceScreen() {
+------------       });
+------------       loadData();
+------------     } catch (error: any) {
+-------------      Alert.alert('خطأ', error.response?.data?.detail || 'فشل إضافة التقرير');
+------------+      Alert.alert('خطأ', error.response?.data?.detail || 'فشل إضافة تقرير الصيانة');
+------------     } finally {
+------------       setSubmitting(false);
+------------     }
+------------   };
+------------ 
+------------+  const handleCloseMaintenance = (maintenanceId: string, ambulanceNumber: string) => {
+------------+    Alert.alert(
+------------+      'إغلاق بلاغ الصيانة',
+------------+      `هل أنت متأكد من إغلاق بلاغ الصيانة للإسعاف ${ambulanceNumber} وإعادته للخدمة؟`,
+------------+      [
+------------+        { text: 'إلغاء', style: 'cancel' },
+------------+        {
+------------+          text: 'إغلاق وإعادة للخدمة',
+------------+          style: 'default',
+------------+          onPress: async () => {
+------------+            try {
+------------+              await api.put(`/maintenance/${maintenanceId}/close`);
+------------+              Alert.alert('نجاح', 'تم إغلاق البلاغ وإعادة الإسعاف للخدمة');
+------------+              loadData();
+------------+            } catch (error) {
+------------+              console.error('Error closing maintenance:', error);
+------------+              Alert.alert('خطأ', 'فشل إغلاق بلاغ الصيانة');
+------------+            }
+------------+          },
+------------+        },
+------------+      ]
+------------+    );
+------------+  };
+------------+
+------------   const getStatusColor = (status: string) => {
+------------     switch (status) {
+------------       case 'pending':
+------------@@ -780,4 +804,19 @@ const styles = StyleSheet.create({
+------------     fontSize: 18,
+------------     fontWeight: 'bold',
+------------   },
+------------+  closeButton: {
+------------+    backgroundColor: '#4caf50',
+------------+    borderRadius: 8,
+------------+    padding: 12,
+------------+    flexDirection: 'row',
+------------+    alignItems: 'center',
+------------+    justifyContent: 'center',
+------------+    marginTop: 12,
+------------+  },
+------------+  closeButtonText: {
+------------+    color: '#fff',
+------------+    fontSize: 14,
+------------+    fontWeight: 'bold',
+------------+    marginLeft: 8,
+------------+  },
+------------ });
 ------------diff --git a/model.patch b/model.patch
-------------index a063c87..e69de29 100644
+------------index cc646f4..e69de29 100644
 --------------- a/model.patch
 ------------+++ b/model.patch
-------------@@ -1,154 +0,0 @@
--------------diff --git a/frontend/app/(tabs)/index.tsx b/frontend/app/(tabs)/index.tsx
--------------index 1aa4437..f79b78d 100644
----------------- a/frontend/app/(tabs)/index.tsx
--------------+++ b/frontend/app/(tabs)/index.tsx
--------------@@ -155,6 +155,17 @@ export default function HomeScreen() {
--------------         </View>
--------------       )}
-------------- 
--------------+      {user?.role === 'nursing' && (
--------------+        <View style={styles.infoContainer}>
--------------+          <View style={styles.infoCard}>
--------------+            <Ionicons name="medkit" size={24} color="#9c27b0" />
--------------+            <Text style={styles.infoText}>
--------------+              مرحباً بك في قسم التمريض. يمكنك إدخال حالات المرضى والقيام بالتشييك الطبي اليومي للمعدات الطبية في الإسعافات.
--------------+            </Text>
--------------+          </View>
--------------+        </View>
--------------+      )}
--------------+
--------------       {user?.role === 'maintenance' && (
--------------         <View style={styles.infoContainer}>
--------------           <View style={styles.infoCard}>
+------------@@ -1,197 +0,0 @@
+-------------diff --git a/frontend/app/(tabs)/_layout.tsx b/frontend/app/(tabs)/_layout.tsx
+-------------index 27a2e0d..ade9ab1 100644
+---------------- a/frontend/app/(tabs)/_layout.tsx
+-------------+++ b/frontend/app/(tabs)/_layout.tsx
+-------------@@ -63,6 +63,33 @@ export default function TabsLayout() {
+-------------             ),
+-------------           }}
+-------------         />
+-------------+        <Tabs.Screen
+-------------+          name="trips"
+-------------+          options={{
+-------------+            title: 'الرحلات',
+-------------+            tabBarIcon: ({ color, size }) => (
+-------------+              <Ionicons name="navigate" size={size} color={color} />
+-------------+            ),
+-------------+          }}
+-------------+        />
+-------------+        <Tabs.Screen
+-------------+          name="cases"
+-------------+          options={{
+-------------+            title: 'الحالات',
+-------------+            tabBarIcon: ({ color, size }) => (
+-------------+              <Ionicons name="document-text" size={size} color={color} />
+-------------+            ),
+-------------+          }}
+-------------+        />
+-------------+        <Tabs.Screen
+-------------+          name="maintenance"
+-------------+          options={{
+-------------+            title: 'الصيانة',
+-------------+            tabBarIcon: ({ color, size }) => (
+-------------+              <Ionicons name="build" size={size} color={color} />
+-------------+            ),
+-------------+          }}
+-------------+        />
+-------------         <Tabs.Screen
+-------------           name="profile"
+-------------           options={{
 -------------diff --git a/model.patch b/model.patch
--------------index 9b3940f..e69de29 100644
+-------------index a063c87..e69de29 100644
 ---------------- a/model.patch
 -------------+++ b/model.patch
--------------@@ -1,127 +0,0 @@
+-------------@@ -1,154 +0,0 @@
+--------------diff --git a/frontend/app/(tabs)/index.tsx b/frontend/app/(tabs)/index.tsx
+--------------index 1aa4437..f79b78d 100644
+----------------- a/frontend/app/(tabs)/index.tsx
+--------------+++ b/frontend/app/(tabs)/index.tsx
+--------------@@ -155,6 +155,17 @@ export default function HomeScreen() {
+--------------         </View>
+--------------       )}
+-------------- 
+--------------+      {user?.role === 'nursing' && (
+--------------+        <View style={styles.infoContainer}>
+--------------+          <View style={styles.infoCard}>
+--------------+            <Ionicons name="medkit" size={24} color="#9c27b0" />
+--------------+            <Text style={styles.infoText}>
+--------------+              مرحباً بك في قسم التمريض. يمكنك إدخال حالات المرضى والقيام بالتشييك الطبي اليومي للمعدات الطبية في الإسعافات.
+--------------+            </Text>
+--------------+          </View>
+--------------+        </View>
+--------------+      )}
+--------------+
+--------------       {user?.role === 'maintenance' && (
+--------------         <View style={styles.infoContainer}>
+--------------           <View style={styles.infoCard}>
 --------------diff --git a/model.patch b/model.patch
---------------index db36c2e..e69de29 100644
+--------------index 9b3940f..e69de29 100644
 ----------------- a/model.patch
 --------------+++ b/model.patch
---------------@@ -1,49 +0,0 @@
+--------------@@ -1,127 +0,0 @@
 ---------------diff --git a/model.patch b/model.patch
----------------index 63afa50..e69de29 100644
+---------------index db36c2e..e69de29 100644
 ------------------ a/model.patch
 ---------------+++ b/model.patch
----------------@@ -1,44 +0,0 @@
+---------------@@ -1,49 +0,0 @@
 ----------------diff --git a/model.patch b/model.patch
-----------------index 4026526..e69de29 100644
+----------------index 63afa50..e69de29 100644
 ------------------- a/model.patch
 ----------------+++ b/model.patch
-----------------@@ -1,39 +0,0 @@
------------------diff --git a/frontend/.metro-cache/cache/05/6043677e02214ff7e653d220638b210a5ac91cab6b9d221dadefc69e4c18fda52042df b/frontend/.metro-cache/cache/05/6043677e02214ff7e653d220638b210a5ac91cab6b9d221dadefc69e4c18fda52042df
------------------new file mode 100644
------------------index 0000000..51331e9
--------------------- /dev/null
------------------+++ b/frontend/.metro-cache/cache/05/6043677e02214ff7e653d220638b210a5ac91cab6b9d221dadefc69e4c18fda52042df
------------------@@ -0,0 +1 @@
------------------+{"dependencies":[],"output":[{"data":{"code":"__d(function (global, require, _$$_IMPORT_DEFAULT, _$$_IMPORT_ALL, module, exports, _dependencyMap) {\n  \"use strict\";\n\n  Object.defineProperty(exports, '__esModule', {\n    value: true\n  });\n  Object.defineProperty(exports, \"default\", {\n    enumerable: true,\n    get: function () {\n      return _default;\n    }\n  });\n  var _default = {\n    \"EXPO_PUBLIC_BACKEND_URL\": \"https://parawatch.preview.emergentagent.com\"\n  };\n});","lineCount":16,"map":[[7,2,1,0,"Object"],[7,8,1,0],[7,9,1,0,"defineProperty"],[7,23,1,0],[7,24,1,0,"exports"],[7,31,1,0],[8,4,1,0,"enumerable"],[8,14,1,0],[9,4,1,0,"get"],[9,7,1,0],[9,18,1,0,"get"],[9,19,1,0],[10,6,1,0],[10,13,1,0,"_default"],[10,21,1,0],[11,4,1,0],[12,2,1,0],[13,2,1,0],[13,6,1,0,"_default"],[13,14,1,0],[13,17,1,15],[14,4,1,16],[14,29,1,41],[14,31,1,42],[15,2,1,98],[15,3,1,99],[16,0,1,100],[16,3]],"functionMap":{"names":["<global>"],"mappings":"AAA"},"hasCjsExports":false},"type":"js/module"}]}
------------------\ No newline at end of file
------------------diff --git a/frontend/.metro-cache/cache/bf/7fa2f44a5e70dfffb51f0c46bb1d020a5ac91cab6b9d221dadefc69e4c18fda52042df b/frontend/.metro-cache/cache/bf/7fa2f44a5e70dfffb51f0c46bb1d020a5ac91cab6b9d221dadefc69e4c18fda52042df
------------------new file mode 100644
------------------index 0000000..51331e9
--------------------- /dev/null
------------------+++ b/frontend/.metro-cache/cache/bf/7fa2f44a5e70dfffb51f0c46bb1d020a5ac91cab6b9d221dadefc69e4c18fda52042df
------------------@@ -0,0 +1 @@
------------------+{"dependencies":[],"output":[{"data":{"code":"__d(function (global, require, _$$_IMPORT_DEFAULT, _$$_IMPORT_ALL, module, exports, _dependencyMap) {\n  \"use strict\";\n\n  Object.defineProperty(exports, '__esModule', {\n    value: true\n  });\n  Object.defineProperty(exports, \"default\", {\n    enumerable: true,\n    get: function () {\n      return _default;\n    }\n  });\n  var _default = {\n    \"EXPO_PUBLIC_BACKEND_URL\": \"https://parawatch.preview.emergentagent.com\"\n  };\n});","lineCount":16,"map":[[7,2,1,0,"Object"],[7,8,1,0],[7,9,1,0,"defineProperty"],[7,23,1,0],[7,24,1,0,"exports"],[7,31,1,0],[8,4,1,0,"enumerable"],[8,14,1,0],[9,4,1,0,"get"],[9,7,1,0],[9,18,1,0,"get"],[9,19,1,0],[10,6,1,0],[10,13,1,0,"_default"],[10,21,1,0],[11,4,1,0],[12,2,1,0],[13,2,1,0],[13,6,1,0,"_default"],[13,14,1,0],[13,17,1,15],[14,4,1,16],[14,29,1,41],[14,31,1,42],[15,2,1,98],[15,3,1,99],[16,0,1,100],[16,3]],"functionMap":{"names":["<global>"],"mappings":"AAA"},"hasCjsExports":false},"type":"js/module"}]}
------------------\ No newline at end of file
+----------------@@ -1,44 +0,0 @@
 -----------------diff --git a/model.patch b/model.patch
------------------index d2d5acc..e69de29 100644
+-----------------index 4026526..e69de29 100644
 -------------------- a/model.patch
 -----------------+++ b/model.patch
------------------@@ -1,18 +0,0 @@
+-----------------@@ -1,39 +0,0 @@
+------------------diff --git a/frontend/.metro-cache/cache/05/6043677e02214ff7e653d220638b210a5ac91cab6b9d221dadefc69e4c18fda52042df b/frontend/.metro-cache/cache/05/6043677e02214ff7e653d220638b210a5ac91cab6b9d221dadefc69e4c18fda52042df
+------------------new file mode 100644
+------------------index 0000000..51331e9
+--------------------- /dev/null
+------------------+++ b/frontend/.metro-cache/cache/05/6043677e02214ff7e653d220638b210a5ac91cab6b9d221dadefc69e4c18fda52042df
+------------------@@ -0,0 +1 @@
+------------------+{"dependencies":[],"output":[{"data":{"code":"__d(function (global, require, _$$_IMPORT_DEFAULT, _$$_IMPORT_ALL, module, exports, _dependencyMap) {\n  \"use strict\";\n\n  Object.defineProperty(exports, '__esModule', {\n    value: true\n  });\n  Object.defineProperty(exports, \"default\", {\n    enumerable: true,\n    get: function () {\n      return _default;\n    }\n  });\n  var _default = {\n    \"EXPO_PUBLIC_BACKEND_URL\": \"https://parawatch.preview.emergentagent.com\"\n  };\n});","lineCount":16,"map":[[7,2,1,0,"Object"],[7,8,1,0],[7,9,1,0,"defineProperty"],[7,23,1,0],[7,24,1,0,"exports"],[7,31,1,0],[8,4,1,0,"enumerable"],[8,14,1,0],[9,4,1,0,"get"],[9,7,1,0],[9,18,1,0,"get"],[9,19,1,0],[10,6,1,0],[10,13,1,0,"_default"],[10,21,1,0],[11,4,1,0],[12,2,1,0],[13,2,1,0],[13,6,1,0,"_default"],[13,14,1,0],[13,17,1,15],[14,4,1,16],[14,29,1,41],[14,31,1,42],[15,2,1,98],[15,3,1,99],[16,0,1,100],[16,3]],"functionMap":{"names":["<global>"],"mappings":"AAA"},"hasCjsExports":false},"type":"js/module"}]}
+------------------\ No newline at end of file
+------------------diff --git a/frontend/.metro-cache/cache/bf/7fa2f44a5e70dfffb51f0c46bb1d020a5ac91cab6b9d221dadefc69e4c18fda52042df b/frontend/.metro-cache/cache/bf/7fa2f44a5e70dfffb51f0c46bb1d020a5ac91cab6b9d221dadefc69e4c18fda52042df
+------------------new file mode 100644
+------------------index 0000000..51331e9
+--------------------- /dev/null
+------------------+++ b/frontend/.metro-cache/cache/bf/7fa2f44a5e70dfffb51f0c46bb1d020a5ac91cab6b9d221dadefc69e4c18fda52042df
+------------------@@ -0,0 +1 @@
+------------------+{"dependencies":[],"output":[{"data":{"code":"__d(function (global, require, _$$_IMPORT_DEFAULT, _$$_IMPORT_ALL, module, exports, _dependencyMap) {\n  \"use strict\";\n\n  Object.defineProperty(exports, '__esModule', {\n    value: true\n  });\n  Object.defineProperty(exports, \"default\", {\n    enumerable: true,\n    get: function () {\n      return _default;\n    }\n  });\n  var _default = {\n    \"EXPO_PUBLIC_BACKEND_URL\": \"https://parawatch.preview.emergentagent.com\"\n  };\n});","lineCount":16,"map":[[7,2,1,0,"Object"],[7,8,1,0],[7,9,1,0,"defineProperty"],[7,23,1,0],[7,24,1,0,"exports"],[7,31,1,0],[8,4,1,0,"enumerable"],[8,14,1,0],[9,4,1,0,"get"],[9,7,1,0],[9,18,1,0,"get"],[9,19,1,0],[10,6,1,0],[10,13,1,0,"_default"],[10,21,1,0],[11,4,1,0],[12,2,1,0],[13,2,1,0],[13,6,1,0,"_default"],[13,14,1,0],[13,17,1,15],[14,4,1,16],[14,29,1,41],[14,31,1,42],[15,2,1,98],[15,3,1,99],[16,0,1,100],[16,3]],"functionMap":{"names":["<global>"],"mappings":"AAA"},"hasCjsExports":false},"type":"js/module"}]}
+------------------\ No newline at end of file
 ------------------diff --git a/model.patch b/model.patch
-------------------index 7b03ba4..e69de29 100644
+------------------index d2d5acc..e69de29 100644
 --------------------- a/model.patch
 ------------------+++ b/model.patch
-------------------@@ -1,13 +0,0 @@
--------------------diff --git a/backend/.env b/backend/.env
--------------------index 0f4322c..b675162 100644
----------------------- a/backend/.env
--------------------+++ b/backend/.env
--------------------@@ -1,2 +1,4 @@
---------------------MONGO_URL="mongodb://localhost:27017"
---------------------DB_NAME="test_database"
--------------------\ No newline at end of file
--------------------+MONGO_URL=mongodb://127.0.0.1:27017/
--------------------+DB_NAME=prod
--------------------+SECRET_KEY=k8174QJyw2ABMZpQWAdh-HuJC2ZpDJnU2A8X_FzVrYY
--------------------+CORS_ORIGINS=*
--------------------\ No newline at end of file
---------------diff --git a/test_result.md b/test_result.md
---------------index 4d725dc..cc71664 100644
------------------ a/test_result.md
---------------+++ b/test_result.md
---------------@@ -107,39 +107,48 @@ user_problem_statement: "بناء تطبيق موبايل متكامل لإدا
--------------- backend:
---------------   - task: "Cases CRUD API (Create, Read, Update, Delete)"
---------------     implemented: true
----------------    working: "NA"
---------------+    working: true
---------------     file: "/app/backend/server.py"
---------------     stuck_count: 0
---------------     priority: "high"
----------------    needs_retesting: true
---------------+    needs_retesting: false
---------------     status_history:
---------------       - working: "NA"
---------------         agent: "main"
---------------         comment: "تم إضافة وظائف التعديل والحذف للحالات. يدعم التحديث الكامل للحالة، والحذف مع فحص الصلاحيات (المسؤول أو منشئ الحالة فقط)"
---------------+      - working: true
---------------+        agent: "testing"
---------------+        comment: "✅ تم اختبار Cases API بنجاح. PUT /api/cases/{id} يعمل بشكل صحيح للمنشئ والمشرف، ويرفض الوصول غير المصرح (403). DELETE /api/cases/{id} يعمل بشكل صحيح للمنشئ والمشرف، ويرفض الوصول غير المصرح (403). جميع اختبارات الصلاحيات تعمل كما هو متوقع."
--------------- 
---------------   - task: "Users CRUD API (Create, Read, Update, Delete)"
---------------     implemented: true
----------------    working: "NA"
---------------+    working: true
---------------     file: "/app/backend/server.py"
---------------     stuck_count: 0
---------------     priority: "high"
----------------    needs_retesting: true
---------------+    needs_retesting: false
---------------     status_history:
---------------       - working: "NA"
---------------         agent: "main"
---------------         comment: "API للمستخدمين موجود بالفعل. يدعم الإنشاء، القراءة، التحديث، والحذف"
---------------+      - working: true
---------------+        agent: "testing"
---------------+        comment: "✅ تم اختبار Users API بنجاح. PUT /api/users/{id} يعمل بشكل صحيح للمشرف مع جميع الحقول (email, name, phone) مع وبدون كلمة المرور. يرفض الوصول غير المصرح للمستخدمين العاديين (403). التحديث مع كلمة المرور اختيارية يعمل بشكل صحيح."
--------------- 
---------------   - task: "Ambulances CRUD API (Create, Read, Update, Delete)"
---------------     implemented: true
----------------    working: "NA"
---------------+    working: true
---------------     file: "/app/backend/server.py"
---------------     stuck_count: 0
---------------     priority: "high"
----------------    needs_retesting: true
---------------+    needs_retesting: false
---------------     status_history:
---------------       - working: "NA"
---------------         agent: "main"
---------------         comment: "API لسيارات الإسعاف موجود بالفعل. يدعم الإنشاء، القراءة، التحديث، والحذف"
---------------+      - working: true
---------------+        agent: "testing"
---------------+        comment: "✅ تم اختبار Ambulances API بنجاح. PUT /api/ambulances/{id} يعمل بشكل صحيح للمشرف مع جميع الحقول بما في ذلك الحالة (status). يرفض الوصول غير المصرح للمستخدمين العاديين (403). تحديث الحالة من maintenance إلى active يعمل بشكل صحيح."
--------------- 
--------------- frontend:
---------------   - task: "Cases Screen - Edit & Delete functionality"
---------------@@ -189,7 +198,6 @@ test_plan:
---------------     - "Cases Screen - Edit & Delete functionality"
---------------     - "Users Screen - Edit functionality"
---------------     - "Ambulances Screen - Edit & Delete functionality"
----------------    - "Cases CRUD API (Create, Read, Update, Delete)"
---------------   stuck_tasks: []
---------------   test_all: false
---------------   test_priority: "high_first"
---------------@@ -197,3 +205,5 @@ test_plan:
--------------- agent_communication:
---------------   - agent: "main"
---------------     message: "تم الانتهاء من المراحل 1-3 من خطة التطوير. تم إضافة وظائف التعديل والحذف لـ: الحالات (Cases)، المستخدمين (Users)، وسيارات الإسعاف (Ambulances). جميع التغييرات تتضمن فحص الصلاحيات والتأكيد قبل الحذف. Backend endpoints متاحة للاختبار. يرجى اختبار هذه الوظائف الثلاث الأساسية"
---------------+  - agent: "testing"
---------------+    message: "✅ تم اختبار جميع Backend APIs المطلوبة بنجاح. Cases API: تحديث وحذف الحالات يعمل بشكل صحيح مع فحص الصلاحيات. Users API: تحديث المستخدمين يعمل بشكل صحيح مع جميع الحقول والكلمة المرور الاختيارية. Ambulances API: تحديث سيارات الإسعاف يعمل بشكل صحيح مع جميع الحقول بما في ذلك الحالة. جميع اختبارات الصلاحيات تعمل كما هو متوقع (403 للوصول غير المصرح). Backend جاهز للاستخدام."
+------------------@@ -1,18 +0,0 @@
+-------------------diff --git a/model.patch b/model.patch
+-------------------index 7b03ba4..e69de29 100644
+---------------------- a/model.patch
+-------------------+++ b/model.patch
+-------------------@@ -1,13 +0,0 @@
+--------------------diff --git a/backend/.env b/backend/.env
+--------------------index 0f4322c..b675162 100644
+----------------------- a/backend/.env
+--------------------+++ b/backend/.env
+--------------------@@ -1,2 +1,4 @@
+---------------------MONGO_URL="mongodb://localhost:27017"
+---------------------DB_NAME="test_database"
+--------------------\ No newline at end of file
+--------------------+MONGO_URL=mongodb://127.0.0.1:27017/
+--------------------+DB_NAME=prod
+--------------------+SECRET_KEY=k8174QJyw2ABMZpQWAdh-HuJC2ZpDJnU2A8X_FzVrYY
+--------------------+CORS_ORIGINS=*
+--------------------\ No newline at end of file
+---------------diff --git a/test_result.md b/test_result.md
+---------------index 4d725dc..cc71664 100644
+------------------ a/test_result.md
+---------------+++ b/test_result.md
+---------------@@ -107,39 +107,48 @@ user_problem_statement: "بناء تطبيق موبايل متكامل لإدا
+--------------- backend:
+---------------   - task: "Cases CRUD API (Create, Read, Update, Delete)"
+---------------     implemented: true
+----------------    working: "NA"
+---------------+    working: true
+---------------     file: "/app/backend/server.py"
+---------------     stuck_count: 0
+---------------     priority: "high"
+----------------    needs_retesting: true
+---------------+    needs_retesting: false
+---------------     status_history:
+---------------       - working: "NA"
+---------------         agent: "main"
+---------------         comment: "تم إضافة وظائف التعديل والحذف للحالات. يدعم التحديث الكامل للحالة، والحذف مع فحص الصلاحيات (المسؤول أو منشئ الحالة فقط)"
+---------------+      - working: true
+---------------+        agent: "testing"
+---------------+        comment: "✅ تم اختبار Cases API بنجاح. PUT /api/cases/{id} يعمل بشكل صحيح للمنشئ والمشرف، ويرفض الوصول غير المصرح (403). DELETE /api/cases/{id} يعمل بشكل صحيح للمنشئ والمشرف، ويرفض الوصول غير المصرح (403). جميع اختبارات الصلاحيات تعمل كما هو متوقع."
+--------------- 
+---------------   - task: "Users CRUD API (Create, Read, Update, Delete)"
+---------------     implemented: true
+----------------    working: "NA"
+---------------+    working: true
+---------------     file: "/app/backend/server.py"
+---------------     stuck_count: 0
+---------------     priority: "high"
+----------------    needs_retesting: true
+---------------+    needs_retesting: false
+---------------     status_history:
+---------------       - working: "NA"
+---------------         agent: "main"
+---------------         comment: "API للمستخدمين موجود بالفعل. يدعم الإنشاء، القراءة، التحديث، والحذف"
+---------------+      - working: true
+---------------+        agent: "testing"
+---------------+        comment: "✅ تم اختبار Users API بنجاح. PUT /api/users/{id} يعمل بشكل صحيح للمشرف مع جميع الحقول (email, name, phone) مع وبدون كلمة المرور. يرفض الوصول غير المصرح للمستخدمين العاديين (403). التحديث مع كلمة المرور اختيارية يعمل بشكل صحيح."
+--------------- 
+---------------   - task: "Ambulances CRUD API (Create, Read, Update, Delete)"
+---------------     implemented: true
+----------------    working: "NA"
+---------------+    working: true
+---------------     file: "/app/backend/server.py"
+---------------     stuck_count: 0
+---------------     priority: "high"
+----------------    needs_retesting: true
+---------------+    needs_retesting: false
+---------------     status_history:
+---------------       - working: "NA"
+---------------         agent: "main"
+---------------         comment: "API لسيارات الإسعاف موجود بالفعل. يدعم الإنشاء، القراءة، التحديث، والحذف"
+---------------+      - working: true
+---------------+        agent: "testing"
+---------------+        comment: "✅ تم اختبار Ambulances API بنجاح. PUT /api/ambulances/{id} يعمل بشكل صحيح للمشرف مع جميع الحقول بما في ذلك الحالة (status). يرفض الوصول غير المصرح للمستخدمين العاديين (403). تحديث الحالة من maintenance إلى active يعمل بشكل صحيح."
+--------------- 
+--------------- frontend:
+---------------   - task: "Cases Screen - Edit & Delete functionality"
+---------------@@ -189,7 +198,6 @@ test_plan:
+---------------     - "Cases Screen - Edit & Delete functionality"
+---------------     - "Users Screen - Edit functionality"
+---------------     - "Ambulances Screen - Edit & Delete functionality"
+----------------    - "Cases CRUD API (Create, Read, Update, Delete)"
+---------------   stuck_tasks: []
+---------------   test_all: false
+---------------   test_priority: "high_first"
+---------------@@ -197,3 +205,5 @@ test_plan:
+--------------- agent_communication:
+---------------   - agent: "main"
+---------------     message: "تم الانتهاء من المراحل 1-3 من خطة التطوير. تم إضافة وظائف التعديل والحذف لـ: الحالات (Cases)، المستخدمين (Users)، وسيارات الإسعاف (Ambulances). جميع التغييرات تتضمن فحص الصلاحيات والتأكيد قبل الحذف. Backend endpoints متاحة للاختبار. يرجى اختبار هذه الوظائف الثلاث الأساسية"
+---------------+  - agent: "testing"
+---------------+    message: "✅ تم اختبار جميع Backend APIs المطلوبة بنجاح. Cases API: تحديث وحذف الحالات يعمل بشكل صحيح مع فحص الصلاحيات. Users API: تحديث المستخدمين يعمل بشكل صحيح مع جميع الحقول والكلمة المرور الاختيارية. Ambulances API: تحديث سيارات الإسعاف يعمل بشكل صحيح مع جميع الحقول بما في ذلك الحالة. جميع اختبارات الصلاحيات تعمل كما هو متوقع (403 للوصول غير المصرح). Backend جاهز للاستخدام."
