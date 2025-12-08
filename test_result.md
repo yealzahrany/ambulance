@@ -163,6 +163,51 @@ backend:
         comment: "✅ تم اختبار Ambulances API بنجاح. PUT /api/ambulances/{id} يعمل بشكل صحيح للمشرف مع جميع الحقول بما في ذلك الحالة (status). يرفض الوصول غير المصرح للمستخدمين العاديين (403). تحديث الحالة من maintenance إلى active يعمل بشكل صحيح."
 
 frontend:
+  - task: "Logout Functionality Fix"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/app/(tabs)/profile.tsx"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "user"
+        comment: "المستخدم أبلغ أن زر تسجيل الخروج لا يعيد التوجيه إلى شاشة تسجيل الدخول بعد الضغط عليه"
+      - working: "NA"
+        agent: "main"
+        comment: "تم إصلاح مشكلة تسجيل الخروج عن طريق إضافة setTimeout قبل router.replace لضمان اكتمال عملية logout قبل التوجيه. استخدمنا async/await بشكل صحيح."
+
+  - task: "Manager Dashboard Data Display"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/app/(tabs)/index.tsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "user"
+        comment: "المستخدم أبلغ أن لوحة التحكم فارغة لدور مدير النظام (manager)"
+      - working: "NA"
+        agent: "main"
+        comment: "تم إضافة دور 'manager' إلى شروط جلب وعرض الإحصائيات في Dashboard. الآن manager يستطيع رؤية جميع الإحصائيات مثل admin."
+
+  - task: "Reports Page - Data Preview & Display"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/app/(tabs)/reports.tsx"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "user"
+        comment: "المستخدم أبلغ أن صفحة التقارير لا تجلب أو تعرض أي بيانات، فقط أزرار لتحميل PDF"
+      - working: "NA"
+        agent: "main"
+        comment: "تم إضافة وظيفة جديدة viewReport لجلب البيانات وعرضها في Modal قبل التحميل. الآن كل تقرير له زران: 'عرض البيانات' و 'تحميل PDF'. Modal يعرض البيانات بشكل منظم حسب نوع التقرير (فحوصات يومية، رحلات، صيانة)."
+
   - task: "Cases Screen - Edit & Delete functionality"
     implemented: true
     working: "NA"
