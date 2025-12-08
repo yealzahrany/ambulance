@@ -105,6 +105,18 @@
 user_problem_statement: "بناء تطبيق موبايل متكامل لإدارة خدمات الإسعاف مع صلاحيات متعددة للمستخدمين"
 
 backend:
+  - task: "Manager Role Support in Dashboard & Reports"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "أضفت دور 'manager' إلى UserRole class. تم تحديث /api/dashboard/stats و /api/reports/* endpoints لتسمح بدور manager بجانب admin و viewer. الآن المدير يستطيع الوصول للإحصائيات والتقارير."
+
   - task: "Cases CRUD API (Create, Read, Update, Delete)"
     implemented: true
     working: true
