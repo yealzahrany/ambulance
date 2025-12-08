@@ -146,6 +146,15 @@ export default function TabsLayout() {
           }}
         />
         <Tabs.Screen
+          name="maintenance"
+          options={{
+            title: 'الصيانة',
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="build" size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
           name="profile"
           options={{
             title: 'الملف',
@@ -154,6 +163,10 @@ export default function TabsLayout() {
             ),
           }}
         />
+        {/* Hidden tabs */}
+        <Tabs.Screen name="users" options={{ href: null }} />
+        <Tabs.Screen name="ambulances" options={{ href: null }} />
+        <Tabs.Screen name="cases" options={{ href: null }} />
       </Tabs>
     );
   }
