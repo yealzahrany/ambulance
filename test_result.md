@@ -107,15 +107,18 @@ user_problem_statement: "بناء تطبيق موبايل متكامل لإدا�
 backend:
   - task: "Manager Role Support in Dashboard & Reports"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "أضفت دور 'manager' إلى UserRole class. تم تحديث /api/dashboard/stats و /api/reports/* endpoints لتسمح بدور manager بجانب admin و viewer. الآن المدير يستطيع الوصول للإحصائيات والتقارير."
+      - working: true
+        agent: "testing"
+        comment: "✅ تم اختبار دور Manager بنجاح. Dashboard Stats: Manager يمكنه الوصول للإحصائيات، Admin لا يزال يعمل. Reports: Manager يمكنه الوصول لجميع التقارير (daily-checks, trips, maintenance). تم التأكد من أن Driver لا يستطيع الوصول للتقارير (403). تم إصلاح مشكلة تقنية: نقل reports endpoints قبل router inclusion في server.py. جميع اختبارات الصلاحيات تعمل بشكل صحيح."
 
   - task: "Cases CRUD API (Create, Read, Update, Delete)"
     implemented: true
