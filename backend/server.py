@@ -924,6 +924,100 @@ async def get_dashboard_stats(current_user: dict = Depends(require_role(UserRole
         pending_maintenance=pending_maintenance
     )
 
+# Reports endpoints
+from fastapi.responses import StreamingResponse
+from reports import create_daily_check_report, create_trips_report, create_maintenance_report
+
+@api_router.get("/reports/daily-checks")
+async def get_daily_checks_report(
+    ambulance_id: str,
+    date_from: str,
+    date_to: str,
+    current_user: dict = Depends(require_role(UserRole.ADMIN, UserRole.MANAGER))
+):
+    # Get ambulance info
+    ambulance = await db.ambulances.find_one({"_id": ObjectId(ambulance_id)})
+    if not ambulance:
+        raise HTTPException(status_code=404, detail="Ambulance not found")
+    
+    # Get daily checks for this ambulance in date range
+    checks = await db.daily_checks.find({
+        "ambulance_id": ambulance_id,
+        "date": {"$gte": date_from, "$lte": date_to}
+    }).sort("date", -1).to_list(1000)
+    
+    # Create PDF
+    pdf_buffer = create_daily_check_report(
+        checks,
+        {"vehicle_number": ambulance.get("vehicle_number")},
+        date_from,
+        date_to
+    )
+    
+    return StreamingResponse(
+        pdf_buffer,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f"attachment; filename=daily_checks_{ambulance.get('vehicle_number')}_{date_from}_to_{date_to}.pdf"
+        }
+    )
+
+@api_router.get("/reports/trips")
+async def get_trips_report(
+    date_from: str,
+    date_to: str,
+    current_user: dict = Depends(require_role(UserRole.ADMIN, UserRole.MANAGER))
+):
+    # Get trips in date range
+    trips = await db.trips.find({
+        "departure_time": {"$gte": date_from, "$lte": date_to + "T23:59:59"}
+    }).sort("departure_time", -1).to_list(1000)
+    
+    # Enrich with ambulance and driver info
+    for trip in trips:
+        ambulance = await db.ambulances.find_one({"_id": ObjectId(trip["ambulance_id"])})
+        driver = await db.users.find_one({"_id": ObjectId(trip["driver_id"])})
+        trip["ambulance_number"] = ambulance.get("vehicle_number") if ambulance else "N/A"
+        trip["driver_name"] = driver.get("name") if driver else "N/A"
+    
+    # Create PDF
+    pdf_buffer = create_trips_report(trips, date_from, date_to)
+    
+    return StreamingResponse(
+        pdf_buffer,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f"attachment; filename=trips_{date_from}_to_{date_to}.pdf"
+        }
+    )
+
+@api_router.get("/reports/maintenance")
+async def get_maintenance_report(
+    date_from: str,
+    date_to: str,
+    current_user: dict = Depends(require_role(UserRole.ADMIN, UserRole.MANAGER))
+):
+    # Get maintenance reports in date range
+    maintenance = await db.maintenance.find({
+        "reported_date": {"$gte": date_from, "$lte": date_to}
+    }).sort("reported_date", -1).to_list(1000)
+    
+    # Enrich with ambulance info
+    for report in maintenance:
+        ambulance = await db.ambulances.find_one({"_id": ObjectId(report["ambulance_id"])})
+        report["ambulance_number"] = ambulance.get("vehicle_number") if ambulance else "N/A"
+    
+    # Create PDF
+    pdf_buffer = create_maintenance_report(maintenance, date_from, date_to)
+    
+    return StreamingResponse(
+        pdf_buffer,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f"attachment; filename=maintenance_{date_from}_to_{date_to}.pdf"
+        }
+    )
+
 # Include router
 app.include_router(api_router)
 
