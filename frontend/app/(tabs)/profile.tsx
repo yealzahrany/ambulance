@@ -27,11 +27,13 @@ export default function ProfileScreen() {
           onPress: async () => {
             try {
               await logout();
-              // Clear all navigation and go to login
-              router.dismissAll();
-              router.replace('/');
+              // Navigate to root with reset to prevent back navigation
+              setTimeout(() => {
+                router.replace('/');
+              }, 100);
             } catch (error) {
               console.error('Logout error:', error);
+              Alert.alert('خطأ', 'فشل تسجيل الخروج. حاول مرة أخرى.');
             }
           },
         },
