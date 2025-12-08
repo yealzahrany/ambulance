@@ -15,7 +15,7 @@ export default function ProfileScreen() {
   const { user, logout } = useAuth();
   const router = useRouter();
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     Alert.alert(
       'تسجيل الخروج',
       'هل أنت متأكد من تسجيل الخروج؟',
@@ -25,8 +25,15 @@ export default function ProfileScreen() {
           text: 'تسجيل الخروج',
           style: 'destructive',
           onPress: async () => {
-            await logout();
-            router.replace('/');
+            try {
+              await logout();
+              // Force navigation to login screen
+              setTimeout(() => {
+                router.push('/');
+              }, 100);
+            } catch (error) {
+              console.error('Logout error:', error);
+            }
           },
         },
       ]
