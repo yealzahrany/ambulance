@@ -25,8 +25,10 @@ export default function LoginScreen() {
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && user) {
-      router.replace('/(tabs)');
+    if (!loading) {
+      if (user) {
+        router.replace('/(tabs)');
+      }
     }
   }, [user, loading]);
 
@@ -52,11 +54,6 @@ export default function LoginScreen() {
         <ActivityIndicator size="large" color="#0066cc" />
       </View>
     );
-  }
-  
-  // If user is logged out, make sure we're on login screen
-  if (!user && !loading) {
-    // Already on login screen, do nothing
   }
 
   return (
