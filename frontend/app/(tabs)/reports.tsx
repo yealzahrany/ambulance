@@ -259,20 +259,37 @@ export default function ReportsScreen() {
           </View>
         </View>
 
-        <TouchableOpacity
-          style={[styles.downloadButton, loading && styles.downloadButtonDisabled]}
-          onPress={() => downloadReport('trips')}
-          disabled={loading}
-        >
-          {loading ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <>
-              <Ionicons name="eye" size={20} color="#fff" />
-              <Text style={styles.downloadButtonText}>عرض وطباعة التقرير</Text>
-            </>
-          )}
-        </TouchableOpacity>
+        <View style={styles.buttonRow}>
+          <TouchableOpacity
+            style={[styles.viewButton, loading && styles.buttonDisabled]}
+            onPress={() => viewReport('trips')}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color="#fff" size="small" />
+            ) : (
+              <>
+                <Ionicons name="eye" size={20} color="#fff" />
+                <Text style={styles.buttonText}>عرض البيانات</Text>
+              </>
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.downloadButton, loading && styles.buttonDisabled]}
+            onPress={() => downloadReport('trips')}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color="#fff" size="small" />
+            ) : (
+              <>
+                <Ionicons name="download" size={20} color="#fff" />
+                <Text style={styles.buttonText}>تحميل PDF</Text>
+              </>
+            )}
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Maintenance Report */}
