@@ -41,6 +41,50 @@ export default function ReportsScreen() {
     }
   };
 
+  const viewReport = async (reportType: string) => {
+    try {
+      setLoading(true);
+      let data: any[] = [];
+      let title = '';
+
+      switch (reportType) {
+        case 'daily-checks':
+          if (!selectedAmbulance) {
+            Alert.alert('خطأ', 'الرجاء اختيار الإسعاف');
+            setLoading(false);
+            return;
+          }
+          // For now, fetch all daily checks (we can add filtering later on backend)
+          const checksResponse = await api.get('/daily-checks/today');
+          data = checksResponse.data || [];
+          title = 'تقرير التشييك اليومي';
+          setModalType('daily-checks');
+          break;
+        case 'trips':
+          const tripsResponse = await api.get('/trips/all');
+          data = tripsResponse.data || [];
+          title = 'تقرير الرحلات';
+          setModalType('trips');
+          break;
+        case 'maintenance':
+          const maintenanceResponse = await api.get('/maintenance');
+          data = maintenanceResponse.data || [];
+          title = 'تقرير الصيانة';
+          setModalType('maintenance');
+          break;
+      }
+
+      setModalData(data);
+      setModalTitle(title);
+      setModalVisible(true);
+    } catch (error: any) {
+      console.error('Error loading report data:', error);
+      Alert.alert('خطأ', 'فشل تحميل بيانات التقرير');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const downloadReport = async (reportType: string) => {
     try {
       setLoading(true);
