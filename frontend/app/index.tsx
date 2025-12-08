@@ -53,6 +53,11 @@ export default function LoginScreen() {
       </View>
     );
   }
+  
+  // If user is logged out, make sure we're on login screen
+  if (!user && !loading) {
+    // Already on login screen, do nothing
+  }
 
   return (
     <KeyboardAvoidingView
