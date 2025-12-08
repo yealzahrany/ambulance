@@ -1,30 +1,19 @@
 #!/usr/bin/env python3
 """
-Backend API Testing Script for Ambulance Management System
-Tests Cases, Users, and Ambulances CRUD operations
+Backend API Testing for Manager Role Support
+Testing the new manager role access to dashboard and reports endpoints
 """
 
 import requests
 import json
+from datetime import datetime, timedelta
+import sys
 import os
-from datetime import datetime
-import uuid
 
-# Load backend URL from frontend .env
-def get_backend_url():
-    try:
-        with open('/app/frontend/.env', 'r') as f:
-            for line in f:
-                if line.startswith('EXPO_PUBLIC_BACKEND_URL='):
-                    return line.split('=', 1)[1].strip()
-    except:
-        pass
-    return "https://parawatch.preview.emergentagent.com"
+# Get backend URL from frontend .env
+BACKEND_URL = "https://ambiman-fixes.preview.emergentagent.com/api"
 
-BASE_URL = get_backend_url()
-API_URL = f"{BASE_URL}/api"
-
-print(f"Testing Backend API at: {API_URL}")
+print(f"Testing Backend API at: {BACKEND_URL}")
 
 class APITester:
     def __init__(self):
