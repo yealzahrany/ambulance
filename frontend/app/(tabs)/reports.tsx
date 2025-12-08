@@ -12,15 +12,13 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { Picker } from '@react-native-picker/picker';
 import api from '../../utils/api';
-import * as FileSystem from 'expo-file-system';
-import * as Sharing from 'expo-sharing';
 
 export default function ReportsScreen() {
   const [ambulances, setAmbulances] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedAmbulance, setSelectedAmbulance] = useState('');
   const [dateFrom, setDateFrom] = useState(new Date().toISOString().split('T')[0]);
-  const [dateTo, setDateeTo] = useState(new Date().toISOString().split('T')[0]);
+  const [dateTo, setDateTo] = useState(new Date().toISOString().split('T')[0]);
 
   useEffect(() => {
     loadAmbulances();
@@ -61,27 +59,38 @@ export default function ReportsScreen() {
           break;
       }
 
-      const response = await api.get(url, {
-        responseType: 'blob',
-      });
-
+      // Open in new window/tab for preview and print
       if (Platform.OS === 'web') {
-        // For web, create download link
-        const blob = new Blob([response.data], { type: 'application/pdf' });
+        const fullUrl = `${api.defaults.baseURL}${url}`;
+        const token = await api.defaults.headers.common['Authorization'];
+        
+        // Create a link to open PDF in new tab
         const link = document.createElement('a');
-        link.href = window.URL.createObjectURL(blob);
-        link.download = filename;
+        link.href = fullUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
         link.click();
+        
+        Alert.alert('نجاح', 'تم فتح التقرير في نافذة جديدة. يمكنك طباعته من هناك.');
       } else {
-        // For mobile
-        const fileUri = FileSystem.documentDirectory + filename;
-        await FileSystem.writeAsStringAsync(fileUri, response.data, {
-          encoding: FileSystem.EncodingType.Base64,
-        });
-        await Sharing.shareAsync(fileUri);
+        // For mobile - use WebView or external browser
+        const fullUrl = `${api.defaults.baseURL}${url}`;
+        Alert.alert(
+          'فتح التقرير',
+          'سيتم فتح التقرير في المتصفح',
+          [
+            { text: 'إلغاء', style: 'cancel' },
+            {
+              text: 'فتح',
+              onPress: () => {
+                // Use Linking to open in browser
+                const { Linking } = require('react-native');
+                Linking.openURL(fullUrl);
+              },
+            },
+          ]
+        );
       }
-
-      Alert.alert('نجاح', 'تم تحميل التقرير بنجاح');
     } catch (error: any) {
       console.error('Error downloading report:', error);
       Alert.alert('خطأ', 'فشل تحميل التقرير');
@@ -162,8 +171,8 @@ export default function ReportsScreen() {
             <ActivityIndicator color="#fff" />
           ) : (
             <>
-              <Ionicons name="download" size={20} color="#fff" />
-              <Text style={styles.downloadButtonText}>تحميل التقرير</Text>
+              <Ionicons name="eye" size={20} color="#fff" />
+              <Text style={styles.downloadButtonText}>عرض وطباعة التقرير</Text>
             </>
           )}
         </TouchableOpacity>
@@ -190,8 +199,8 @@ export default function ReportsScreen() {
             <ActivityIndicator color="#fff" />
           ) : (
             <>
-              <Ionicons name="download" size={20} color="#fff" />
-              <Text style={styles.downloadButtonText}>تحميل التقرير</Text>
+              <Ionicons name="eye" size={20} color="#fff" />
+              <Text style={styles.downloadButtonText}>عرض وطباعة التقرير</Text>
             </>
           )}
         </TouchableOpacity>
@@ -218,8 +227,8 @@ export default function ReportsScreen() {
             <ActivityIndicator color="#fff" />
           ) : (
             <>
-              <Ionicons name="download" size={20} color="#fff" />
-              <Text style={styles.downloadButtonText}>تحميل التقرير</Text>
+              <Ionicons name="eye" size={20} color="#fff" />
+              <Text style={styles.downloadButtonText}>عرض وطباعة التقرير</Text>
             </>
           )}
         </TouchableOpacity>
