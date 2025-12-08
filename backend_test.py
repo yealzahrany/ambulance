@@ -15,14 +15,14 @@ BACKEND_URL = "https://ambiman-fixes.preview.emergentagent.com/api"
 
 print(f"Testing Backend API at: {BACKEND_URL}")
 
-class APITester:
+class BackendTester:
     def __init__(self):
+        self.base_url = BACKEND_URL
         self.admin_token = None
-        self.case_entry_token = None
+        self.manager_token = None
         self.driver_token = None
-        self.test_case_id = None
-        self.test_user_id = None
-        self.test_ambulance_id = None
+        self.case_entry_token = None
+        self.test_results = []
         
     def login(self, email, password):
         """Login and return token"""
