@@ -304,21 +304,112 @@ export default function ReportsScreen() {
           </View>
         </View>
 
-        <TouchableOpacity
-          style={[styles.downloadButton, loading && styles.downloadButtonDisabled]}
-          onPress={() => downloadReport('maintenance')}
-          disabled={loading}
-        >
-          {loading ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <>
-              <Ionicons name="eye" size={20} color="#fff" />
-              <Text style={styles.downloadButtonText}>عرض وطباعة التقرير</Text>
-            </>
-          )}
-        </TouchableOpacity>
+        <View style={styles.buttonRow}>
+          <TouchableOpacity
+            style={[styles.viewButton, loading && styles.buttonDisabled]}
+            onPress={() => viewReport('maintenance')}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color="#fff" size="small" />
+            ) : (
+              <>
+                <Ionicons name="eye" size={20} color="#fff" />
+                <Text style={styles.buttonText}>عرض البيانات</Text>
+              </>
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.downloadButton, loading && styles.buttonDisabled]}
+            onPress={() => downloadReport('maintenance')}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color="#fff" size="small" />
+            ) : (
+              <>
+                <Ionicons name="download" size={20} color="#fff" />
+                <Text style={styles.buttonText}>تحميل PDF</Text>
+              </>
+            )}
+          </TouchableOpacity>
+        </View>
       </View>
+
+      {/* Data Preview Modal */}
+      <Modal
+        visible={modalVisible}
+        transparent={true}
+        animationType="slide"
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <View style={styles.modalContainer}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>{modalTitle}</Text>
+              <TouchableOpacity onPress={() => setModalVisible(false)}>
+                <Ionicons name="close" size={28} color="#666" />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView style={styles.modalBody}>
+              {modalData.length === 0 ? (
+                <View style={styles.emptyState}>
+                  <Ionicons name="document-text-outline" size={64} color="#ccc" />
+                  <Text style={styles.emptyStateText}>لا توجد بيانات متاحة</Text>
+                </View>
+              ) : (
+                <FlatList
+                  data={modalData}
+                  keyExtractor={(item, index) => index.toString()}
+                  renderItem={({ item }) => {
+                    if (modalType === 'daily-checks') {
+                      return (
+                        <View style={styles.dataCard}>
+                          <Text style={styles.dataTitle}>
+                            {item.check_type === 'driver' ? 'تشييك السائق' : 'تشييك التمريض'}
+                          </Text>
+                          <Text style={styles.dataText}>التاريخ: {item.check_date || 'غير محدد'}</Text>
+                          <Text style={styles.dataText}>الإسعاف: {item.ambulance_id || 'غير محدد'}</Text>
+                        </View>
+                      );
+                    } else if (modalType === 'trips') {
+                      return (
+                        <View style={styles.dataCard}>
+                          <Text style={styles.dataTitle}>رحلة #{item.id}</Text>
+                          <Text style={styles.dataText}>الحالة: {item.status || 'غير محدد'}</Text>
+                          <Text style={styles.dataText}>الوجهة: {item.destination || 'غير محدد'}</Text>
+                          <Text style={styles.dataText}>الإسعاف: {item.ambulance_id || 'غير محدد'}</Text>
+                        </View>
+                      );
+                    } else if (modalType === 'maintenance') {
+                      return (
+                        <View style={styles.dataCard}>
+                          <Text style={styles.dataTitle}>بلاغ صيانة</Text>
+                          <Text style={styles.dataText}>المشكلة: {item.issue || 'غير محدد'}</Text>
+                          <Text style={styles.dataText}>الحالة: {item.status || 'غير محدد'}</Text>
+                          <Text style={styles.dataText}>الإسعاف: {item.ambulance_id || 'غير محدد'}</Text>
+                        </View>
+                      );
+                    }
+                    return null;
+                  }}
+                />
+              )}
+            </ScrollView>
+
+            <View style={styles.modalFooter}>
+              <TouchableOpacity
+                style={styles.modalCloseButton}
+                onPress={() => setModalVisible(false)}
+              >
+                <Text style={styles.modalCloseButtonText}>إغلاق</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </ScrollView>
   );
 }
