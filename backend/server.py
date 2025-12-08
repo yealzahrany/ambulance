@@ -42,6 +42,7 @@ api_router = APIRouter(prefix="/api")
 
 class UserRole:
     ADMIN = "admin"
+    MANAGER = "manager"
     DRIVER = "driver"
     CASE_ENTRY = "case_entry"
     NURSING = "nursing"
