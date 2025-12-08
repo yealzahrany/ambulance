@@ -1052,7 +1052,7 @@ async def get_trips_report(
 async def get_maintenance_report(
     date_from: str,
     date_to: str,
-    current_user: dict = Depends(require_role(UserRole.ADMIN))
+    current_user: dict = Depends(require_role(UserRole.ADMIN, UserRole.MANAGER))
 ):
     # Get maintenance reports in date range
     maintenance = await db.maintenance.find({
