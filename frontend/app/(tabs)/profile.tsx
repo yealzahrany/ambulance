@@ -45,12 +45,18 @@ export default function ProfileScreen() {
     switch (user?.role) {
       case 'admin':
         return 'مدير النظام';
+      case 'manager':
+        return 'مدير النظام';
       case 'driver':
         return 'سائق';
       case 'case_entry':
         return 'مدخل حالات';
+      case 'nursing':
+        return 'قسم التمريض';
       case 'maintenance':
         return 'قسم الصيانة';
+      case 'viewer':
+        return 'حساب متابعة';
       default:
         return '';
     }
