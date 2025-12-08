@@ -3,6 +3,7 @@ import { Tabs, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../contexts/AuthContext';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import NotificationBanner from '../../components/NotificationBanner';
 
 export default function TabsLayout() {
   const { user, loading } = useAuth();
