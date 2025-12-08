@@ -906,7 +906,7 @@ async def close_maintenance(maintenance_id: str, notes: Optional[str] = None, cu
 
 # Dashboard
 @api_router.get("/dashboard/stats")
-async def get_dashboard_stats(current_user: dict = Depends(require_role(UserRole.ADMIN, UserRole.VIEWER))):
+async def get_dashboard_stats(current_user: dict = Depends(require_role(UserRole.ADMIN, UserRole.MANAGER, UserRole.VIEWER))):
     total_ambulances = await db.ambulances.count_documents({})
     active_ambulances = await db.ambulances.count_documents({"status": "active"})
     total_drivers = await db.users.count_documents({"role": UserRole.DRIVER})
