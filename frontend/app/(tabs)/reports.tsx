@@ -534,7 +534,21 @@ const styles = StyleSheet.create({
     height: 50,
     backgroundColor: '#fff',
   },
+  buttonRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  viewButton: {
+    flex: 1,
+    backgroundColor: '#4caf50',
+    borderRadius: 8,
+    padding: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   downloadButton: {
+    flex: 1,
     backgroundColor: '#0066cc',
     borderRadius: 8,
     padding: 14,
@@ -542,13 +556,91 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  downloadButtonDisabled: {
+  buttonDisabled: {
     opacity: 0.6,
   },
-  downloadButtonText: {
+  buttonText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginLeft: 8,
+  },
+  modalContainer: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    width: '90%',
+    maxHeight: '80%',
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    overflow: 'hidden',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e0e0e0',
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#1a1a1a',
+  },
+  modalBody: {
+    padding: 16,
+    maxHeight: 400,
+  },
+  emptyState: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 40,
+  },
+  emptyStateText: {
+    fontSize: 16,
+    color: '#999',
+    marginTop: 16,
+    textAlign: 'center',
+  },
+  dataCard: {
+    backgroundColor: '#f5f5f5',
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 12,
+    borderLeftWidth: 4,
+    borderLeftColor: '#0066cc',
+  },
+  dataTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#1a1a1a',
+    marginBottom: 8,
+    textAlign: 'right',
+  },
+  dataText: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 4,
+    textAlign: 'right',
+  },
+  modalFooter: {
+    padding: 16,
+    borderTopWidth: 1,
+    borderTopColor: '#e0e0e0',
+  },
+  modalCloseButton: {
+    backgroundColor: '#666',
+    borderRadius: 8,
+    padding: 14,
+    alignItems: 'center',
+  },
+  modalCloseButtonText: {
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
-    marginLeft: 8,
   },
 });
