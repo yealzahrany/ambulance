@@ -252,10 +252,13 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Cases Screen - Edit & Delete functionality"
-    - "Users Screen - Edit functionality"
-    - "Ambulances Screen - Edit & Delete functionality"
-  stuck_tasks: []
+    - "Manager Role Support in Dashboard & Reports"
+    - "Logout Functionality Fix"
+    - "Manager Dashboard Data Display"
+    - "Reports Page - Data Preview & Display"
+  stuck_tasks:
+    - "Logout Functionality Fix"
+    - "Reports Page - Data Preview & Display"
   test_all: false
   test_priority: "high_first"
 
@@ -264,3 +267,5 @@ agent_communication:
     message: "تم الانتهاء من المراحل 1-3 من خطة التطوير. تم إضافة وظائف التعديل والحذف لـ: الحالات (Cases)، المستخدمين (Users)، وسيارات الإسعاف (Ambulances). جميع التغييرات تتضمن فحص الصلاحيات والتأكيد قبل الحذف. Backend endpoints متاحة للاختبار. يرجى اختبار هذه الوظائف الثلاث الأساسية"
   - agent: "testing"
     message: "✅ تم اختبار جميع Backend APIs المطلوبة بنجاح. Cases API: تحديث وحذف الحالات يعمل بشكل صحيح مع فحص الصلاحيات. Users API: تحديث المستخدمين يعمل بشكل صحيح مع جميع الحقول والكلمة المرور الاختيارية. Ambulances API: تحديث سيارات الإسعاف يعمل بشكل صحيح مع جميع الحقول بما في ذلك الحالة. جميع اختبارات الصلاحيات تعمل كما هو متوقع (403 للوصول غير المصرح). Backend جاهز للاستخدام."
+  - agent: "main"
+    message: "تم إصلاح 3 مشاكل حرجة بناءً على تقرير المستخدم: 1) إضافة دور manager إلى Backend (UserRole + endpoints permissions) 2) تحديث Frontend لعرض dashboard للمدير 3) إصلاح logout بإضافة setTimeout وتحسين async/await 4) إضافة وظيفة viewReport الجديدة لعرض بيانات التقارير في Modal قبل التحميل. يرجى اختبار هذه الإصلاحات الأربعة أولاً على Backend."
