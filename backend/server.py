@@ -1074,5 +1074,3 @@ async def initialize_admin():
         }
         await db.users.insert_one(admin_user)
         logger.info("Admin user created: email=Yealzahrani@moh.gov.sa")
-
-# Reports endpoints will be moved before router inclusion
