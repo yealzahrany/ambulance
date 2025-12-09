@@ -13,14 +13,19 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Picker } from '@react-native-picker/picker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import api from '../../utils/api';
 
 export default function ReportsScreen() {
   const [ambulances, setAmbulances] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedAmbulance, setSelectedAmbulance] = useState('');
-  const [dateFrom, setDateFrom] = useState(new Date().toISOString().split('T')[0]);
-  const [dateTo, setDateTo] = useState(new Date().toISOString().split('T')[0]);
+  
+  // Date states
+  const [dateFrom, setDateFrom] = useState(new Date());
+  const [dateTo, setDateTo] = useState(new Date());
+  const [showDateFromPicker, setShowDateFromPicker] = useState(false);
+  const [showDateToPicker, setShowDateToPicker] = useState(false);
   
   // Modal states
   const [modalVisible, setModalVisible] = useState(false);
