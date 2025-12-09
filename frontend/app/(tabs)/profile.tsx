@@ -26,10 +26,11 @@ export default function ProfileScreen() {
           style: 'destructive',
           onPress: async () => {
             try {
-              await logout();
-              // Navigate to root with reset to prevent back navigation
-              setTimeout(() => {
-                router.replace('/');
+              // First, navigate to root
+              router.replace('/');
+              // Then logout after a small delay to ensure navigation completes
+              setTimeout(async () => {
+                await logout();
               }, 100);
             } catch (error) {
               console.error('Logout error:', error);
