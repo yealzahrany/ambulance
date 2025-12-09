@@ -46,6 +46,24 @@ export default function ReportsScreen() {
     }
   };
 
+  const formatDate = (date: Date): string => {
+    return date.toISOString().split('T')[0];
+  };
+
+  const onDateFromChange = (event: any, selectedDate?: Date) => {
+    setShowDateFromPicker(false);
+    if (selectedDate) {
+      setDateFrom(selectedDate);
+    }
+  };
+
+  const onDateToChange = (event: any, selectedDate?: Date) => {
+    setShowDateToPicker(false);
+    if (selectedDate) {
+      setDateTo(selectedDate);
+    }
+  };
+
   const viewReport = async (reportType: string) => {
     try {
       setLoading(true);
