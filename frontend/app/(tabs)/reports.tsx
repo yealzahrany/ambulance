@@ -191,20 +191,48 @@ export default function ReportsScreen() {
         <View style={styles.dateRow}>
           <View style={styles.dateContainer}>
             <Text style={styles.dateLabel}>من</Text>
-            <TouchableOpacity style={styles.dateInput}>
-              <Text>{dateFrom}</Text>
+            <TouchableOpacity 
+              style={styles.dateInput}
+              onPress={() => setShowDateFromPicker(true)}
+            >
+              <Ionicons name="calendar-outline" size={20} color="#0066cc" style={{marginLeft: 8}} />
+              <Text style={styles.dateText}>{formatDate(dateFrom)}</Text>
             </TouchableOpacity>
           </View>
           
           <View style={styles.dateContainer}>
             <Text style={styles.dateLabel}>إلى</Text>
-            <TouchableOpacity style={styles.dateInput}>
-              <Text>{dateTo}</Text>
+            <TouchableOpacity 
+              style={styles.dateInput}
+              onPress={() => setShowDateToPicker(true)}
+            >
+              <Ionicons name="calendar-outline" size={20} color="#0066cc" style={{marginLeft: 8}} />
+              <Text style={styles.dateText}>{formatDate(dateTo)}</Text>
             </TouchableOpacity>
           </View>
         </View>
         
-        <Text style={styles.hint}>* يمكنك تغيير التواريخ من الإعدادات</Text>
+        {showDateFromPicker && (
+          <DateTimePicker
+            value={dateFrom}
+            mode="date"
+            display="default"
+            onChange={onDateFromChange}
+            maximumDate={new Date()}
+          />
+        )}
+        
+        {showDateToPicker && (
+          <DateTimePicker
+            value={dateTo}
+            mode="date"
+            display="default"
+            onChange={onDateToChange}
+            maximumDate={new Date()}
+          />
+        )}
+        
+        <Text style={styles.hint}>* اضغط على التاريخ لتغييره</Text>
       </View>
 
       {/* Daily Check Report */}
