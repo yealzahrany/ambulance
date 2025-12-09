@@ -113,6 +113,8 @@ export default function ReportsScreen() {
       setLoading(true);
       let url = '';
       let filename = '';
+      const dateFromStr = formatDate(dateFrom);
+      const dateToStr = formatDate(dateTo);
 
       switch (reportType) {
         case 'daily-checks':
@@ -121,16 +123,16 @@ export default function ReportsScreen() {
             setLoading(false);
             return;
           }
-          url = `/reports/daily-checks?ambulance_id=${selectedAmbulance}&date_from=${dateFrom}&date_to=${dateTo}`;
-          filename = `daily_checks_${dateFrom}_to_${dateTo}.pdf`;
+          url = `/reports/daily-checks?ambulance_id=${selectedAmbulance}&date_from=${dateFromStr}&date_to=${dateToStr}`;
+          filename = `daily_checks_${dateFromStr}_to_${dateToStr}.pdf`;
           break;
         case 'trips':
-          url = `/reports/trips?date_from=${dateFrom}&date_to=${dateTo}`;
-          filename = `trips_${dateFrom}_to_${dateTo}.pdf`;
+          url = `/reports/trips?date_from=${dateFromStr}&date_to=${dateToStr}`;
+          filename = `trips_${dateFromStr}_to_${dateToStr}.pdf`;
           break;
         case 'maintenance':
-          url = `/reports/maintenance?date_from=${dateFrom}&date_to=${dateTo}`;
-          filename = `maintenance_${dateFrom}_to_${dateTo}.pdf`;
+          url = `/reports/maintenance?date_from=${dateFromStr}&date_to=${dateToStr}`;
+          filename = `maintenance_${dateFromStr}_to_${dateToStr}.pdf`;
           break;
       }
 
