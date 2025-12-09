@@ -520,11 +520,19 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   dateInput: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#f5f5f5',
     padding: 12,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: '#ddd',
+  },
+  dateText: {
+    fontSize: 14,
+    color: '#1a1a1a',
+    textAlign: 'right',
+    flex: 1,
   },
   hint: {
     fontSize: 12,
