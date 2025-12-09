@@ -20,8 +20,10 @@ export default function HomeScreen() {
   const [stats, setStats] = useState<any>(null);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    if (user) {
+      loadData();
+    }
+  }, [user]);
 
   const loadData = async () => {
     if (user?.role === 'admin' || user?.role === 'manager' || user?.role === 'viewer') {
