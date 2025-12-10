@@ -24,4 +24,18 @@ api.interceptors.request.use(
   }
 );
 
+// Handle 401 errors (unauthorized)
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    if (error.response?.status === 401) {
+      // Token expired or invalid - clear storage
+      await AsyncStorage.removeItem('token');
+      await AsyncStorage.removeItem('user');
+      // The app will automatically redirect to login when user becomes null
+    }
+    return Promise.reject(error);
+  }
+);
+
 export default api;
