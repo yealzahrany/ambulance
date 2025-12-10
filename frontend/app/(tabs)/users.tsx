@@ -95,7 +95,12 @@ export default function UsersScreen() {
       });
       loadUsers();
     } catch (error: any) {
-      Alert.alert('خطأ', error.response?.data?.detail || 'فشل حفظ المستخدم');
+      console.error('Error saving user:', error);
+      if (error.response?.status === 401) {
+        Alert.alert('خطأ', 'انتهت صلاحية الجلسة. الرجاء تسجيل الدخول مرة أخرى');
+      } else {
+        Alert.alert('خطأ', error.response?.data?.detail || 'فشل حفظ المستخدم');
+      }
     } finally {
       setSubmitting(false);
     }
