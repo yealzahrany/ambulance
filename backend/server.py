@@ -616,13 +616,41 @@ async def start_trip(trip: TripStart, current_user: dict = Depends(require_role(
     if active_trip:
         raise HTTPException(status_code=400, detail="You already have an active trip")
     
+    # Get case details if case_id is provided
+    case_details = None
+    if trip.case_id:
+        case = await db.cases.find_one({"_id": ObjectId(trip.case_id)})
+        if case:
+            case_details = {
+                "case_id": trip.case_id,
+                "referral_number": case.get("referral_number"),
+                "patient_name": case.get("patient_name"),
+                "patient_age": case.get("patient_age"),
+                "patient_gender": case.get("patient_gender"),
+                "medical_condition": case.get("medical_condition"),
+                "pickup_location": case.get("pickup_location"),
+                "destination": case.get("destination")
+            }
+    
+    # Get ambulance details
+    ambulance = await db.ambulances.find_one({"_id": ObjectId(trip.ambulance_id)})
+    ambulance_details = None
+    if ambulance:
+        ambulance_details = {
+            "vehicle_number": ambulance.get("vehicle_number"),
+            "model": ambulance.get("model"),
+            "year": ambulance.get("year")
+        }
+    
     trip_dict = {
         "ambulance_id": trip.ambulance_id,
+        "ambulance_details": ambulance_details,
         "driver_id": str(current_user["_id"]),
         "driver_name": current_user["name"],
+        "case_details": case_details,
         "departure_time": datetime.utcnow(),
         "arrival_time": None,
-        "destination": trip.destination,
+        "destination": trip.destination or (case_details.get("destination") if case_details else None),
         "notes": trip.notes,
         "date": datetime.utcnow().strftime("%Y-%m-%d"),
         "status": "in_progress"
