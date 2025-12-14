@@ -91,7 +91,6 @@ export default function LoginScreen() {
           />
           <Text style={styles.title}>{t('login.title')}</Text>
           <Text style={styles.hospitalName}>مستشفى قلوه العام</Text>
-          <Text style={styles.subtitle}>{t('login.subtitle')}</Text>
         </View>
 
         <View style={styles.form}>
