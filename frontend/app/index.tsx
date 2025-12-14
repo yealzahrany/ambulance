@@ -137,7 +137,7 @@ export default function LoginScreen() {
             {isLoading ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <Text style={styles.loginButtonText}>تسجيل الدخول</Text>
+              <Text style={styles.loginButtonText}>{t('login.loginButton')}</Text>
             )}
           </TouchableOpacity>
         </View>
