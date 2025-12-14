@@ -78,10 +78,15 @@ export default function TripsScreen() {
       return;
     }
 
+    if (!formData.case_id) {
+      Alert.alert('خطأ', 'الرجاء اختيار الحالة المرتبطة بالرحلة');
+      return;
+    }
+
     try {
       setSubmitting(true);
       await api.post('/trips/start', formData);
-      Alert.alert('نجاح', 'تم بدء الرحلة بنجاح');
+      Alert.alert('نجاح', 'تم بدء الرحلة بنجاح وربطها بالحالة');
       setModalVisible(false);
       setFormData({
         ambulance_id: '',
