@@ -17,6 +17,19 @@ from bson import ObjectId
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
+# Makkah timezone
+MAKKAH_TZ = ZoneInfo("Asia/Riyadh")
+
+def get_makkah_time():
+    """Get current time in Makkah timezone"""
+    return datetime.now(MAKKAH_TZ)
+
+def utc_to_makkah(utc_time):
+    """Convert UTC time to Makkah timezone"""
+    if utc_time.tzinfo is None:
+        utc_time = utc_time.replace(tzinfo=ZoneInfo("UTC"))
+    return utc_time.astimezone(MAKKAH_TZ)
+
 # MongoDB connection
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
