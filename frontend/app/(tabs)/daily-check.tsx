@@ -796,6 +796,7 @@ const styles = StyleSheet.create({
   picker: {
     height: 50,
     backgroundColor: '#fff',
+    textAlign: 'right',
   },
   input: {
     backgroundColor: '#f5f5f5',
