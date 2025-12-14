@@ -687,7 +687,7 @@ async def end_trip(trip_id: str, trip_end: TripEnd, current_user: dict = Depends
         raise HTTPException(status_code=404, detail="Active trip not found")
     
     update_data = {
-        "arrival_time": datetime.utcnow(),
+        "arrival_time": get_makkah_time(),
         "status": "completed"
     }
     
