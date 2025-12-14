@@ -509,6 +509,13 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#1a1a1a',
   },
+  formLabel: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#1a1a1a',
+    marginBottom: 8,
+    textAlign: 'right',
+  },
   pickerContainer: {
     backgroundColor: '#fff',
     borderRadius: 12,
@@ -520,6 +527,7 @@ const styles = StyleSheet.create({
   picker: {
     height: 50,
     backgroundColor: '#fff',
+    textAlign: 'right',
   },
   input: {
     backgroundColor: '#f5f5f5',
