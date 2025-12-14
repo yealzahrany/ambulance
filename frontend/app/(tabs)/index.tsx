@@ -140,7 +140,7 @@ export default function HomeScreen() {
                 />
                 <StatCard
                   icon="build"
-                  title="صيانة معلقة"
+                  title={t('dashboard.pendingMaintenance')}
                   value={stats.pending_maintenance}
                   color="#ff5722"
                 />
