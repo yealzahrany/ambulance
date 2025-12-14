@@ -67,15 +67,31 @@ export default function LoginScreen() {
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
+        {/* Language Selector */}
+        <View style={styles.languageSelector}>
+          <TouchableOpacity
+            style={[styles.langButton, language === 'ar' && styles.activeLangButton]}
+            onPress={() => changeLanguage('ar')}
+          >
+            <Text style={[styles.langText, language === 'ar' && styles.activeLangText]}>عربي</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.langButton, language === 'en' && styles.activeLangButton]}
+            onPress={() => changeLanguage('en')}
+          >
+            <Text style={[styles.langText, language === 'en' && styles.activeLangText]}>English</Text>
+          </TouchableOpacity>
+        </View>
+
         <View style={styles.header}>
           <Image
             source={{ uri: 'https://customer-assets.emergentagent.com/job_bf1a43f9-e18f-44f5-8550-64f4a0b700e4/artifacts/rv1ha4ds_%D8%B4%D8%B9%D8%A7%D8%B1%20%D8%A7%D9%84%D8%AA%D8%AC%D9%85%D8%B9.jpg' }}
             style={styles.logo}
             resizeMode="contain"
           />
-          <Text style={styles.title}>إدارة النقل الطبي</Text>
+          <Text style={styles.title}>{t('login.title')}</Text>
           <Text style={styles.hospitalName}>مستشفى قلوه العام</Text>
-          <Text style={styles.subtitle}>تسجيل الدخول</Text>
+          <Text style={styles.subtitle}>{t('login.subtitle')}</Text>
         </View>
 
         <View style={styles.form}>
