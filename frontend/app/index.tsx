@@ -162,6 +162,32 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 24,
   },
+  languageSelector: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginBottom: 20,
+    gap: 10,
+  },
+  langButton: {
+    paddingHorizontal: 20,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: '#e0e0e0',
+    borderWidth: 1,
+    borderColor: '#ccc',
+  },
+  activeLangButton: {
+    backgroundColor: '#0066cc',
+    borderColor: '#0066cc',
+  },
+  langText: {
+    fontSize: 14,
+    color: '#666',
+    fontWeight: '600',
+  },
+  activeLangText: {
+    color: '#fff',
+  },
   header: {
     alignItems: 'center',
     marginBottom: 48,
