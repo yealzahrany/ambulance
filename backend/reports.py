@@ -86,7 +86,7 @@ def create_daily_check_report(checks_data, ambulance_info, date_from, date_to):
     return buffer
 
 def create_trips_report(trips_data, date_from, date_to):
-    """Create PDF report for trips"""
+    """Create PDF report for trips with full patient and ambulance details"""
     buffer = BytesIO()
     c = canvas.Canvas(buffer, pagesize=A4)
     width, height = A4
@@ -107,36 +107,76 @@ def create_trips_report(trips_data, date_from, date_to):
     # Trip details
     c.setFont("Helvetica", 9)
     for trip in trips_data:
-        if y_position < 5*cm:
+        # Calculate required box height based on available data
+        box_height = 7*cm if trip.get('case_details') else 4*cm
+        
+        if y_position < (box_height + 2*cm):
             c.showPage()
             y_position = height - 2*cm
             c.setFont("Helvetica", 9)
         
         # Draw box for each trip
-        box_height = 4*cm
         c.rect(2*cm, y_position - box_height, width - 4*cm, box_height)
         
         y_temp = y_position - 0.5*cm
         
-        # Trip info
+        # === AMBULANCE INFO ===
         c.setFont("Helvetica-Bold", 10)
-        ambulance = reshape_arabic(f"الإسعاف: {trip.get('ambulance_number', 'N/A')}")
-        c.drawRightString(width - 2.5*cm, y_temp, ambulance)
+        ambulance_details = trip.get('ambulance_details', {})
+        if ambulance_details:
+            ambulance_text = f"الإسعاف: {ambulance_details.get('vehicle_number', 'N/A')} - {ambulance_details.get('model', '')} ({ambulance_details.get('year', '')})"
+        else:
+            ambulance_text = f"الإسعاف: {trip.get('ambulance_number', 'N/A')}"
+        c.drawRightString(width - 2.5*cm, y_temp, reshape_arabic(ambulance_text))
         
         y_temp -= 0.7*cm
         c.setFont("Helvetica", 9)
         
-        driver = reshape_arabic(f"السائق: {trip.get('driver_name', 'N/A')}")
+        # === DRIVER INFO ===
+        driver = reshape_arabic(f"المسعف: {trip.get('driver_name', 'N/A')}")
         c.drawRightString(width - 2.5*cm, y_temp, driver)
         
-        y_temp -= 0.5*cm
-        destination = reshape_arabic(f"الوجهة: {trip.get('destination', 'N/A')}")
+        # === PATIENT INFO (if available) ===
+        case_details = trip.get('case_details')
+        if case_details:
+            y_temp -= 0.6*cm
+            c.setFont("Helvetica-Bold", 9)
+            patient_header = reshape_arabic("معلومات المريض:")
+            c.drawRightString(width - 2.5*cm, y_temp, patient_header)
+            
+            y_temp -= 0.5*cm
+            c.setFont("Helvetica", 9)
+            patient_name = reshape_arabic(f"  • الاسم: {case_details.get('patient_name', 'N/A')}")
+            c.drawRightString(width - 2.5*cm, y_temp, patient_name)
+            
+            y_temp -= 0.4*cm
+            patient_age_gender = reshape_arabic(f"  • العمر: {case_details.get('patient_age', 'N/A')} - الجنس: {case_details.get('patient_gender', 'N/A')}")
+            c.drawRightString(width - 2.5*cm, y_temp, patient_age_gender)
+            
+            y_temp -= 0.4*cm
+            referral = reshape_arabic(f"  • رقم الإحالة: {case_details.get('referral_number', 'N/A')}")
+            c.drawRightString(width - 2.5*cm, y_temp, referral)
+            
+            y_temp -= 0.4*cm
+            medical_condition = case_details.get('medical_condition', 'N/A')
+            if len(medical_condition) > 40:
+                medical_condition = medical_condition[:40] + "..."
+            condition = reshape_arabic(f"  • الحالة الصحية: {medical_condition}")
+            c.drawRightString(width - 2.5*cm, y_temp, condition)
+        
+        # === TRIP DETAILS ===
+        y_temp -= 0.6*cm
+        destination = reshape_arabic(f"الوجهة: {trip.get('destination', case_details.get('destination', 'N/A') if case_details else 'N/A')}")
         c.drawRightString(width - 2.5*cm, y_temp, destination)
         
         y_temp -= 0.5*cm
-        start_time = trip.get('start_time', 'N/A')
-        end_time = trip.get('end_time', 'غير متوفر')
-        time_info = reshape_arabic(f"البداية: {start_time} - النهاية: {end_time}")
+        departure_time = trip.get('departure_time', 'N/A')
+        if hasattr(departure_time, 'strftime'):
+            departure_time = departure_time.strftime('%Y-%m-%d %H:%M')
+        arrival_time = trip.get('arrival_time', 'غير متوفر')
+        if arrival_time and arrival_time != 'غير متوفر' and hasattr(arrival_time, 'strftime'):
+            arrival_time = arrival_time.strftime('%Y-%m-%d %H:%M')
+        time_info = reshape_arabic(f"وقت البداية: {departure_time} - وقت الوصول: {arrival_time}")
         c.drawRightString(width - 2.5*cm, y_temp, time_info)
         
         y_temp -= 0.5*cm
