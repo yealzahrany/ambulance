@@ -106,13 +106,13 @@ export default function HomeScreen() {
               <View style={styles.statsRow}>
                 <StatCard
                   icon="car"
-                  title="إجمالي الإسعافات"
+                  title={t('dashboard.totalAmbulances')}
                   value={stats.total_ambulances}
                   color="#0066cc"
                 />
                 <StatCard
                   icon="car-sport"
-                  title="الإسعافات النشطة"
+                  title={t('dashboard.activeAmbulances')}
                   value={stats.active_ambulances}
                   color="#4caf50"
                 />
@@ -120,13 +120,13 @@ export default function HomeScreen() {
               <View style={styles.statsRow}>
                 <StatCard
                   icon="people"
-                  title="إجمالي السائقين"
+                  title={t('dashboard.drivers')}
                   value={stats.total_drivers}
                   color="#ff9800"
                 />
                 <StatCard
                   icon="navigate"
-                  title="الرحلات النشطة"
+                  title={t('dashboard.activeTrips')}
                   value={stats.active_trips}
                   color="#9c27b0"
                 />
@@ -134,7 +134,7 @@ export default function HomeScreen() {
               <View style={styles.statsRow}>
                 <StatCard
                   icon="document-text"
-                  title="الحالات المعلقة"
+                  title={t('dashboard.pendingCases')}
                   value={stats.pending_cases}
                   color="#f44336"
                 />
