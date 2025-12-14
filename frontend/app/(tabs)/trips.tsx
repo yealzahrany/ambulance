@@ -23,12 +23,14 @@ export default function TripsScreen() {
   const { user } = useAuth();
   const [trips, setTrips] = useState<any[]>([]);
   const [ambulances, setAmbulances] = useState<any[]>([]);
+  const [approvedCases, setApprovedCases] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [activeTrip, setActiveTrip] = useState<any>(null);
   const [formData, setFormData] = useState({
     ambulance_id: '',
+    case_id: '',
     destination: '',
     notes: '',
   });
