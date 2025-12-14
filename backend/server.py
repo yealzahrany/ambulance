@@ -656,17 +656,19 @@ async def start_trip(trip: TripStart, current_user: dict = Depends(require_role(
             "year": ambulance.get("year")
         }
     
+    makkah_now = get_makkah_time()
+    
     trip_dict = {
         "ambulance_id": trip.ambulance_id,
         "ambulance_details": ambulance_details,
         "driver_id": str(current_user["_id"]),
         "driver_name": current_user["name"],
         "case_details": case_details,
-        "departure_time": datetime.utcnow(),
+        "departure_time": makkah_now,
         "arrival_time": None,
         "destination": trip.destination or (case_details.get("destination") if case_details else None),
         "notes": trip.notes,
-        "date": datetime.utcnow().strftime("%Y-%m-%d"),
+        "date": makkah_now.strftime("%Y-%m-%d"),
         "status": "in_progress"
     }
     
