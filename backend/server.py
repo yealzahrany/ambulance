@@ -157,6 +157,7 @@ class DailyCheckResponse(BaseModel):
 
 class TripStart(BaseModel):
     ambulance_id: str
+    case_id: Optional[str] = None
     destination: Optional[str] = None
     notes: Optional[str] = None
 
