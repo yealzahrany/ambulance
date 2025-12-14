@@ -90,6 +90,7 @@ export default function TripsScreen() {
       setModalVisible(false);
       setFormData({
         ambulance_id: '',
+        case_id: '',
         destination: '',
         notes: '',
       });
