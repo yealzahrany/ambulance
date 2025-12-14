@@ -99,7 +99,7 @@ export default function LoginScreen() {
             <Ionicons name="person-outline" size={20} color="#666" style={styles.inputIcon} />
             <TextInput
               style={styles.input}
-              placeholder="البريد الإلكتروني أو رقم الموظف"
+              placeholder={t('login.email')}
               value={loginInput}
               onChangeText={setLoginInput}
               autoCapitalize="none"
@@ -111,7 +111,7 @@ export default function LoginScreen() {
             <Ionicons name="lock-closed-outline" size={20} color="#666" style={styles.inputIcon} />
             <TextInput
               style={styles.input}
-              placeholder="كلمة المرور"
+              placeholder={t('login.password')}
               value={password}
               onChangeText={setPassword}
               secureTextEntry={!showPassword}
