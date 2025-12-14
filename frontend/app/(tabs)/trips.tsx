@@ -248,6 +248,7 @@ export default function TripsScreen() {
                 </TouchableOpacity>
               </View>
 
+              <Text style={styles.formLabel}>اختر الإسعاف *</Text>
               <View style={styles.pickerContainer}>
                 <Picker
                   selectedValue={formData.ambulance_id}
@@ -266,6 +267,26 @@ export default function TripsScreen() {
                         value={ambulance.id}
                       />
                     ))}
+                </Picker>
+              </View>
+
+              <Text style={styles.formLabel}>اختر الحالة المرتبطة *</Text>
+              <View style={styles.pickerContainer}>
+                <Picker
+                  selectedValue={formData.case_id}
+                  onValueChange={(itemValue) =>
+                    setFormData({ ...formData, case_id: itemValue })
+                  }
+                  style={styles.picker}
+                >
+                  <Picker.Item label="اختر الحالة" value="" />
+                  {approvedCases.map((caseItem) => (
+                    <Picker.Item
+                      key={caseItem.id}
+                      label={`${caseItem.referral_number} - ${caseItem.patient_name}`}
+                      value={caseItem.id}
+                    />
+                  ))}
                 </Picker>
               </View>
 
