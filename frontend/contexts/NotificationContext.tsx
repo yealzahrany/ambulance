@@ -37,7 +37,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   useEffect(() => {
     if (user) {
       checkForNewCases();
-      const interval = setInterval(checkForNewCases, 10000); // كل 10 ثواني
+      const interval = setInterval(checkForNewCases, 60000); // كل دقيقة
       return () => clearInterval(interval);
     }
   }, [user, lastChecked]);
