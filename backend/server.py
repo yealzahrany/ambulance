@@ -425,7 +425,7 @@ async def delete_user(user_id: str, current_user: dict = Depends(require_role(Us
 async def create_ambulance(ambulance: AmbulanceCreate, current_user: dict = Depends(require_role(UserRole.ADMIN))):
     ambulance_dict = ambulance.dict()
     ambulance_dict["assigned_driver_id"] = None
-    ambulance_dict["created_at"] = datetime.utcnow()
+    ambulance_dict["created_at"] = get_makkah_time()
     
     result = await db.ambulances.insert_one(ambulance_dict)
     return {"id": str(result.inserted_id), "message": "Ambulance created successfully"}
