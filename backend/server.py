@@ -635,6 +635,12 @@ async def start_trip(trip: TripStart, current_user: dict = Depends(require_role(
     if trip.case_id:
         case = await db.cases.find_one({"_id": ObjectId(trip.case_id)})
         if case:
+            # Update case status to in_progress
+            await db.cases.update_one(
+                {"_id": ObjectId(trip.case_id)},
+                {"$set": {"status": "in_progress"}}
+            )
+            
             case_details = {
                 "case_id": trip.case_id,
                 "referral_number": case.get("referral_number"),
