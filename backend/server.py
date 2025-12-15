@@ -758,7 +758,7 @@ async def create_case(case: CaseCreate, current_user: dict = Depends(require_rol
     case_dict["approved_by_hospital"] = False
     case_dict["created_by"] = str(current_user["_id"])
     case_dict["created_by_name"] = current_user["name"]
-    case_dict["created_at"] = datetime.utcnow()
+    case_dict["created_at"] = get_makkah_time()
     case_dict["assigned_ambulance_id"] = None
     case_dict["assigned_driver_id"] = None
     
