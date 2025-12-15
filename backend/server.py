@@ -873,7 +873,7 @@ async def create_maintenance(maintenance: MaintenanceCreate, current_user: dict 
     maintenance_dict["status"] = "pending"
     maintenance_dict["reported_by"] = str(current_user["_id"])
     maintenance_dict["reported_by_name"] = current_user["name"]
-    maintenance_dict["reported_date"] = datetime.utcnow()
+    maintenance_dict["reported_date"] = get_makkah_time()
     maintenance_dict["completed_date"] = None
     maintenance_dict["notes"] = None
     
