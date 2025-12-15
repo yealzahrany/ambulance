@@ -44,9 +44,11 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 
   const loadSound = async () => {
     try {
+      // استخدام Text-to-Speech API لإنشاء صوت "سيفتي إسعاف"
+      // يمكن استبدال هذا بملف صوتي محلي إذا كان متاحاً
       const { sound: newSound } = await Audio.Sound.createAsync(
-        // استخدام صوت نظام افتراضي
-        { uri: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3' }
+        // استخدام صوت جرس قوي كبديل مؤقت
+        { uri: 'https://www.soundjay.com/misc/sounds/emergency-alarm-with-reverb-29431.mp3' }
       );
       setSound(newSound);
     } catch (error) {
