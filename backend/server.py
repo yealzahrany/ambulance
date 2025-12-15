@@ -705,6 +705,13 @@ async def end_trip(trip_id: str, trip_end: TripEnd, current_user: dict = Depends
         {"$set": update_data}
     )
     
+    # Update case status to completed if case_id exists
+    if trip.get("case_details") and trip["case_details"].get("case_id"):
+        await db.cases.update_one(
+            {"_id": ObjectId(trip["case_details"]["case_id"])},
+            {"$set": {"status": "completed"}}
+        )
+    
     return {"message": "Trip completed successfully"}
 
 @api_router.get("/trips/my-trips")
