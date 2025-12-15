@@ -550,7 +550,7 @@ async def create_daily_check(
     check: DailyCheckCreate,
     current_user: dict = Depends(require_role(UserRole.DRIVER, UserRole.NURSING, UserRole.MAINTENANCE))
 ):
-    today = datetime.utcnow().strftime("%Y-%m-%d")
+    today = get_makkah_time().strftime("%Y-%m-%d")
     
     # التحقق من عدم وجود تشييك سابق لنفس الإسعاف في نفس اليوم من نفس النوع
     existing_check = await db.daily_checks.find_one({
