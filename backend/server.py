@@ -370,7 +370,7 @@ async def create_user(user: UserCreate, current_user: dict = Depends(require_rol
         "role": user.role,
         "name": user.name,
         "phone": user.phone,
-        "created_at": datetime.utcnow()
+        "created_at": get_makkah_time()
     }
     
     result = await db.users.insert_one(user_dict)
