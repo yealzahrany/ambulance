@@ -581,7 +581,7 @@ async def create_daily_check(
 async def get_today_checks(
     current_user: dict = Depends(require_role(UserRole.DRIVER, UserRole.NURSING, UserRole.MAINTENANCE, UserRole.ADMIN, UserRole.VIEWER))
 ):
-    today = datetime.utcnow().strftime("%Y-%m-%d")
+    today = get_makkah_time().strftime("%Y-%m-%d")
     query = {"date": today}
     
     # Drivers and nursing see checks based on their type
