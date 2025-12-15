@@ -73,22 +73,24 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       const response = await api.get('/cases');
       const cases = response.data;
 
-      // تحقق من الحالات الجديدة
-      const newCases = cases.filter(
-        (c: any) => new Date(c.created_at) > lastChecked && c.status === 'pending'
-      );
+      // تحقق من الحالات الجديدة - فقط للسائقين والمدير
+      if (user.role === 'driver' || user.role === 'admin' || user.role === 'manager') {
+        const newCases = cases.filter(
+          (c: any) => new Date(c.created_at) > lastChecked && c.status === 'pending'
+        );
 
-      if (newCases.length > 0) {
-        // إضافة إشعارات للحالات الجديدة
-        const newNotifications = newCases.map((c: any) => ({
-          id: `new_${c.id}_${Date.now()}`,
-          message: `حالة جديدة: ${c.patient_name} - ${c.referral_type === 'life_saving' ? 'إنقاذ حياة' : 'طارئة'}`,
-          type: 'new_case' as const,
-          timestamp: new Date(c.created_at),
-        }));
+        if (newCases.length > 0) {
+          // إضافة إشعارات للحالات الجديدة مع رسالة "سيفتي إسعاف"
+          const newNotifications = newCases.map((c: any) => ({
+            id: `new_${c.id}_${Date.now()}`,
+            message: `🚨 سيفتي إسعاف - حالة جديدة: ${c.patient_name}`,
+            type: 'new_case' as const,
+            timestamp: new Date(c.created_at),
+          }));
 
-        setNotifications(prev => [...newNotifications, ...prev]);
-        playNotificationSound();
+          setNotifications(prev => [...newNotifications, ...prev]);
+          playNotificationSound();
+        }
       }
 
       // تحقق من الحالات المقبولة للمستخدم الذي أنشأها
