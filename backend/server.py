@@ -570,9 +570,9 @@ async def create_daily_check(
     check_dict["checker_name"] = current_user["name"]
     check_dict["checker_role"] = current_user["role"]
     check_dict["date"] = today
-    check_dict["time"] = datetime.utcnow().strftime("%H:%M")
+    check_dict["time"] = get_makkah_time().strftime("%H:%M")
     check_dict["status"] = "completed"
-    check_dict["created_at"] = datetime.utcnow()
+    check_dict["created_at"] = get_makkah_time()
     
     result = await db.daily_checks.insert_one(check_dict)
     return {"id": str(result.inserted_id), "message": "تم إجراء التشييك اليومي بنجاح"}
