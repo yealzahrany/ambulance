@@ -1128,7 +1128,7 @@ async def initialize_admin():
             "role": UserRole.ADMIN,
             "name": "ياسر الزهراني - مشرف النقل الإسعافي",
             "phone": None,
-            "created_at": datetime.utcnow()
+            "created_at": get_makkah_time()
         }
         await db.users.insert_one(admin_user)
         logger.info("Admin user created: email=Yealzahrani@moh.gov.sa")
