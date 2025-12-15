@@ -508,7 +508,7 @@ async def create_schedule(schedule: ScheduleCreate, current_user: dict = Depends
     schedule_dict = schedule.dict()
     schedule_dict["driver_name"] = driver["name"]
     schedule_dict["ambulance_number"] = ambulance["vehicle_number"]
-    schedule_dict["created_at"] = datetime.utcnow()
+    schedule_dict["created_at"] = get_makkah_time()
     
     result = await db.schedules.insert_one(schedule_dict)
     return {"id": str(result.inserted_id), "message": "Schedule created successfully"}
