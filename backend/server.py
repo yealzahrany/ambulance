@@ -945,7 +945,7 @@ async def close_maintenance(maintenance_id: str, notes: Optional[str] = None, cu
     # Update maintenance status to completed
     update_data = {
         "status": "completed",
-        "completed_date": datetime.utcnow()
+        "completed_date": get_makkah_time()
     }
     if notes:
         update_data["notes"] = notes
