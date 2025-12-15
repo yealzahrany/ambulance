@@ -38,6 +38,14 @@ export default function TripsScreen() {
 
   useEffect(() => {
     loadData();
+    
+    // Auto-refresh every 1 minute (60000ms)
+    const intervalId = setInterval(() => {
+      loadData();
+    }, 60000);
+    
+    // Cleanup interval on unmount
+    return () => clearInterval(intervalId);
   }, []);
 
   const loadData = async () => {
