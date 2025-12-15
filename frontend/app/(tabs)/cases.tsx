@@ -41,6 +41,14 @@ export default function CasesScreen() {
 
   useEffect(() => {
     loadCases();
+    
+    // Auto-refresh every 1 minute (60000ms)
+    const intervalId = setInterval(() => {
+      loadCases();
+    }, 60000);
+    
+    // Cleanup interval on unmount
+    return () => clearInterval(intervalId);
   }, []);
 
   const loadCases = async () => {
