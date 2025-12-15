@@ -33,6 +33,14 @@ export default function UsersScreen() {
 
   useEffect(() => {
     loadUsers();
+    
+    // Auto-refresh every 1 minute (60000ms)
+    const intervalId = setInterval(() => {
+      loadUsers();
+    }, 60000);
+    
+    // Cleanup interval on unmount
+    return () => clearInterval(intervalId);
   }, []);
 
   const loadUsers = async () => {
