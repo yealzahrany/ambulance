@@ -199,6 +199,18 @@ const i18n = new I18n({
       logoutConfirm: 'Are you sure you want to logout?',
       sessionExpired: 'Session expired. Please login again',
     },
+    
+    // Home Care
+    homeCare: {
+      title: 'Home Care',
+      addCase: 'Add New Case',
+      medicalRecordNumber: 'Medical Record Number',
+      patientName: 'Patient Name',
+      age: 'Age',
+      department: 'Department',
+      homeAddress: 'Home Address',
+      caseCreated: 'Case created successfully',
+    },
   },
   
   ar: {
