@@ -410,6 +410,18 @@ const i18n = new I18n({
       logoutConfirm: 'هل أنت متأكد من تسجيل الخروج؟',
       sessionExpired: 'انتهت صلاحية الجلسة. الرجاء تسجيل الدخول مرة أخرى',
     },
+    
+    // Home Care
+    homeCare: {
+      title: 'الطب المنزلي',
+      addCase: 'إضافة حالة جديدة',
+      medicalRecordNumber: 'رقم السجل الطبي',
+      patientName: 'اسم المريض',
+      age: 'العمر',
+      department: 'القسم',
+      homeAddress: 'موقع السكن',
+      caseCreated: 'تم إضافة الحالة بنجاح',
+    },
   },
 });
 
