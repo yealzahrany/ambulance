@@ -5,7 +5,7 @@ const i18n = new I18n({
   en: {
     // Auth & Login
     login: {
-      title: 'Ambulance Management System',
+      title: 'Medical Transport Management System',
       subtitle: 'Ministry of Health - Makkah',
       email: 'Email or Employee Number',
       password: 'Password',
