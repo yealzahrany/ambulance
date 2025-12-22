@@ -282,6 +282,7 @@ const i18n = new I18n({
       nursing: 'قسم التمريض',
       maintenance: 'قسم الصيانة',
       viewer: 'حساب متابعة',
+      homeCare: 'الطب المنزلي',
       deleteConfirm: 'هل أنت متأكد من حذف هذا المستخدم؟',
       userDeleted: 'تم حذف المستخدم بنجاح',
       userCreated: 'تم إضافة المستخدم بنجاح',
