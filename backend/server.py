@@ -270,6 +270,25 @@ class DashboardStats(BaseModel):
     pending_cases: int
     pending_maintenance: int
 
+# Home Care Models
+class HomeCareCreate(BaseModel):
+    medical_record_number: str
+    patient_name: str
+    age: int
+    department: str
+    home_address: str
+
+class HomeCareResponse(BaseModel):
+    id: str
+    medical_record_number: str
+    patient_name: str
+    age: int
+    department: str
+    home_address: str
+    created_by: str
+    created_by_name: str
+    created_at: str
+
 # ==================== HELPER FUNCTIONS ====================
 
 def hash_password(password: str) -> str:
