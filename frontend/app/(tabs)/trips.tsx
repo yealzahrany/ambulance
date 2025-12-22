@@ -104,6 +104,7 @@ export default function TripsScreen() {
       setFormData({
         ambulance_id: '',
         case_id: '',
+        case_type: '',
         destination: '',
         notes: '',
       });
