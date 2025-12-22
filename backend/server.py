@@ -983,6 +983,88 @@ async def close_maintenance(maintenance_id: str, notes: Optional[str] = None, cu
     
     return {"message": "Maintenance closed and ambulance returned to service"}
 
+# ==================== HOME CARE ENDPOINTS ====================
+
+@api_router.post("/home-care")
+async def create_home_care_case(
+    case: HomeCareCreate,
+    current_user: dict = Depends(require_role(UserRole.HOME_CARE, UserRole.ADMIN))
+):
+    case_dict = case.dict()
+    case_dict["created_by"] = str(current_user["_id"])
+    case_dict["created_by_name"] = current_user["name"]
+    case_dict["created_at"] = get_makkah_time()
+    
+    result = await db.home_care.insert_one(case_dict)
+    return {"id": str(result.inserted_id), "message": "Home care case created successfully"}
+
+@api_router.get("/home-care", response_model=List[HomeCareResponse])
+async def get_home_care_cases(
+    current_user: dict = Depends(require_role(UserRole.HOME_CARE, UserRole.ADMIN, UserRole.MANAGER, UserRole.VIEWER))
+):
+    query = {}
+    
+    # Home care users see only their own cases
+    if current_user["role"] == UserRole.HOME_CARE:
+        query["created_by"] = str(current_user["_id"])
+    
+    cases = await db.home_care.find(query).sort("created_at", -1).to_list(1000)
+    return [
+        HomeCareResponse(
+            id=str(case["_id"]),
+            medical_record_number=case["medical_record_number"],
+            patient_name=case["patient_name"],
+            age=case["age"],
+            department=case["department"],
+            home_address=case["home_address"],
+            created_by=case["created_by"],
+            created_by_name=case["created_by_name"],
+            created_at=case["created_at"].strftime("%Y-%m-%d %H:%M") if hasattr(case["created_at"], 'strftime') else str(case["created_at"])
+        )
+        for case in cases
+    ]
+
+@api_router.put("/home-care/{case_id}")
+async def update_home_care_case(
+    case_id: str,
+    case: HomeCareCreate,
+    current_user: dict = Depends(require_role(UserRole.HOME_CARE, UserRole.ADMIN))
+):
+    existing_case = await db.home_care.find_one({"_id": ObjectId(case_id)})
+    
+    if not existing_case:
+        raise HTTPException(status_code=404, detail="Case not found")
+    
+    # Only creator or admin can update
+    if current_user["role"] != UserRole.ADMIN and str(existing_case["created_by"]) != str(current_user["_id"]):
+        raise HTTPException(status_code=403, detail="Not authorized to update this case")
+    
+    update_data = case.dict()
+    await db.home_care.update_one(
+        {"_id": ObjectId(case_id)},
+        {"$set": update_data}
+    )
+    
+    return {"message": "Case updated successfully"}
+
+@api_router.delete("/home-care/{case_id}")
+async def delete_home_care_case(
+    case_id: str,
+    current_user: dict = Depends(require_role(UserRole.HOME_CARE, UserRole.ADMIN))
+):
+    existing_case = await db.home_care.find_one({"_id": ObjectId(case_id)})
+    
+    if not existing_case:
+        raise HTTPException(status_code=404, detail="Case not found")
+    
+    # Only creator or admin can delete
+    if current_user["role"] != UserRole.ADMIN and str(existing_case["created_by"]) != str(current_user["_id"]):
+        raise HTTPException(status_code=403, detail="Not authorized to delete this case")
+    
+    await db.home_care.delete_one({"_id": ObjectId(case_id)})
+    return {"message": "Case deleted successfully"}
+
+
 # Dashboard
 @api_router.get("/dashboard/stats")
 async def get_dashboard_stats(current_user: dict = Depends(require_role(UserRole.ADMIN, UserRole.MANAGER, UserRole.VIEWER))):
