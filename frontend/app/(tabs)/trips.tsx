@@ -24,6 +24,7 @@ export default function TripsScreen() {
   const [trips, setTrips] = useState<any[]>([]);
   const [ambulances, setAmbulances] = useState<any[]>([]);
   const [approvedCases, setApprovedCases] = useState<any[]>([]);
+  const [homeCaseCases, setHomeCaseCases] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
@@ -31,6 +32,7 @@ export default function TripsScreen() {
   const [formData, setFormData] = useState({
     ambulance_id: '',
     case_id: '',
+    case_type: '', // 'regular' or 'home_care'
     destination: '',
     notes: '',
   });
