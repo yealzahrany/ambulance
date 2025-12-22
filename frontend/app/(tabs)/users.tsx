@@ -403,6 +403,28 @@ export default function UsersScreen() {
                 <TouchableOpacity
                   style={[
                     styles.roleButton,
+                    formData.role === 'home_care' && { backgroundColor: '#00bcd4' },
+                  ]}
+                  onPress={() => setFormData({ ...formData, role: 'home_care' })}
+                >
+                  <Ionicons
+                    name="home"
+                    size={24}
+                    color={formData.role === 'home_care' ? '#fff' : '#666'}
+                  />
+                  <Text
+                    style={[
+                      styles.roleButtonText,
+                      formData.role === 'home_care' && styles.roleButtonTextActive,
+                    ]}
+                  >
+                    الطب المنزلي
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[
+                    styles.roleButton,
                     formData.role === 'viewer' && { backgroundColor: '#607d8b' },
                   ]}
                   onPress={() => setFormData({ ...formData, role: 'viewer' })}
