@@ -162,6 +162,8 @@ export default function UsersScreen() {
         return 'قسم التمريض';
       case 'maintenance':
         return 'قسم الصيانة';
+      case 'home_care':
+        return 'الطب المنزلي';
       case 'viewer':
         return 'حساب متابعة';
       default:
@@ -181,6 +183,8 @@ export default function UsersScreen() {
         return '#9c27b0';
       case 'maintenance':
         return '#ff9800';
+      case 'home_care':
+        return '#00bcd4';
       case 'viewer':
         return '#607d8b';
       default:
