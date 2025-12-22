@@ -53,15 +53,18 @@ export default function TripsScreen() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [tripsRes, ambulancesRes, casesRes] = await Promise.all([
+      const [tripsRes, ambulancesRes, casesRes, homeCareRes] = await Promise.all([
         api.get(user?.role === 'admin' || user?.role === 'viewer' ? '/trips/all' : '/trips/my-trips'),
         api.get('/ambulances'),
         api.get('/cases'),
+        api.get('/home-care'),
       ]);
       setTrips(tripsRes.data);
       setAmbulances(ambulancesRes.data);
       // Filter only approved cases
       setApprovedCases(casesRes.data.filter((c: any) => c.status === 'approved'));
+      // Home care cases (all active ones)
+      setHomeCaseCases(homeCareRes.data || []);
       
       // Find active trip (only for drivers)
       if (user?.role === 'driver') {
