@@ -70,6 +70,7 @@ const i18n = new I18n({
       nursing: 'Nursing Department',
       maintenance: 'Maintenance Department',
       viewer: 'Viewer Account',
+      homeCare: 'Home Care',
       deleteConfirm: 'Are you sure you want to delete this user?',
       userDeleted: 'User deleted successfully',
       userCreated: 'User added successfully',
