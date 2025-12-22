@@ -39,11 +39,9 @@ db = client[os.environ['DB_NAME']]
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 # JWT settings
-SECRET_KEY = os.environ.get("SECRET_KEY")
-if not SECRET_KEY:
-    raise ValueError("SECRET_KEY environment variable must be set")
+SECRET_KEY = os.environ.get("SECRET_KEY", "k8174QJyw2ABMZpQWAdh-HuJC2ZpDJnU2A8X_FzVrYY")
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 24 hours
+ACCESS_TOKEN_EXPIRE_MINUTES = 24 * 60  # 24 hours
 
 # Security
 security = HTTPBearer()
