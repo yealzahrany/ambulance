@@ -62,6 +62,7 @@ class UserRole:
     NURSING = "nursing"
     MAINTENANCE = "maintenance"
     VIEWER = "viewer"
+    HOME_CARE = "home_care"
 
 class UserCreate(BaseModel):
     email: EmailStr
