@@ -287,16 +287,49 @@ export default function TripsScreen() {
               <View style={styles.pickerContainer}>
                 <Picker
                   selectedValue={formData.case_id}
-                  onValueChange={(itemValue) =>
-                    setFormData({ ...formData, case_id: itemValue })
-                  }
+                  onValueChange={(itemValue) => {
+                    // Find the case type based on selected id
+                    const isHomeCare = homeCaseCases.find((c: any) => c.id === itemValue);
+                    setFormData({ 
+                      ...formData, 
+                      case_id: itemValue,
+                      case_type: isHomeCare ? 'home_care' : 'regular'
+                    });
+                  }}
                   style={styles.picker}
                 >
                   <Picker.Item label="اختر الحالة" value="" />
+                  
+                  {/* Regular Cases (إحالات) */}
+                  {approvedCases.length > 0 && (
+                    <Picker.Item 
+                      label="────── إحالات عادية ──────" 
+                      value="" 
+                      enabled={false}
+                      style={{ fontWeight: 'bold' }}
+                    />
+                  )}
                   {approvedCases.map((caseItem) => (
                     <Picker.Item
-                      key={caseItem.id}
-                      label={`${caseItem.referral_number} - ${caseItem.patient_name}`}
+                      key={`regular-${caseItem.id}`}
+                      label={`🏥 ${caseItem.referral_number} - ${caseItem.patient_name}`}
+                      value={caseItem.id}
+                    />
+                  ))}
+                  
+                  {/* Home Care Cases (الطب المنزلي) */}
+                  {homeCaseCases.length > 0 && (
+                    <Picker.Item 
+                      label="────── الطب المنزلي ──────" 
+                      value="" 
+                      enabled={false}
+                      style={{ fontWeight: 'bold' }}
+                    />
+                  )}
+                  {homeCaseCases.map((caseItem) => (
+                    <Picker.Item
+                      key={`home-${caseItem.id}`}
+                      label={`🏠 ${caseItem.medical_record_number} - ${caseItem.patient_name}`}
                       value={caseItem.id}
                     />
                   ))}
