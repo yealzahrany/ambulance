@@ -53,27 +53,41 @@ export default function TripsScreen() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [tripsRes, ambulancesRes, casesRes, homeCareRes] = await Promise.all([
+      
+      // Load trips, ambulances, and cases
+      const [tripsRes, ambulancesRes, casesRes] = await Promise.all([
         api.get(user?.role === 'admin' || user?.role === 'viewer' ? '/trips/all' : '/trips/my-trips'),
         api.get('/ambulances'),
         api.get('/cases'),
-        api.get('/home-care'),
       ]);
+      
       setTrips(tripsRes.data);
       setAmbulances(ambulancesRes.data);
+      
       // Filter only approved cases
       setApprovedCases(casesRes.data.filter((c: any) => c.status === 'approved'));
-      // Home care cases (all active ones)
-      setHomeCaseCases(homeCareRes.data || []);
+      
+      // Try to load home care cases (may fail if no permission)
+      try {
+        const homeCareRes = await api.get('/home-care');
+        setHomeCaseCases(homeCareRes.data || []);
+      } catch (homeCareError) {
+        console.log('Home care not accessible or empty:', homeCareError);
+        setHomeCaseCases([]);
+      }
       
       // Find active trip (only for drivers)
       if (user?.role === 'driver') {
         const active = tripsRes.data.find((t: any) => t.status === 'in_progress');
         setActiveTrip(active || null);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error loading trips:', error);
-      Alert.alert('خطأ', 'فشل تحميل البيانات');
+      if (error.response?.status === 401) {
+        Alert.alert('خطأ', 'انتهت صلاحية الجلسة. الرجاء تسجيل الدخول مرة أخرى');
+      } else {
+        Alert.alert('خطأ', 'فشل تحميل البيانات');
+      }
     } finally {
       setLoading(false);
     }
