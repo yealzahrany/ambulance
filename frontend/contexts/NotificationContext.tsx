@@ -40,7 +40,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       const interval = setInterval(checkForNewCases, 60000); // كل دقيقة
       return () => clearInterval(interval);
     }
-  }, [user, lastChecked]);
+  }, [user]);
 
   const loadSound = async () => {
     try {
